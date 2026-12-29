@@ -1,0 +1,2 @@
+# SkillAI
+Semester project BDU
