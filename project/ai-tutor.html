@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..900&family=Outfit:wght@400..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="page-transitions.css" rel="stylesheet">
+<title>SkillAI | AI Tutor</title>
+<script async id="supabaseSdk" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+window.skillaiSupabaseReady = new Promise((resolve) => {
+  const sdk = document.getElementById('supabaseSdk');
+  if (window.supabase || !sdk) { resolve(); return; }
+  let timeoutId;
+  const finish = () => { window.clearTimeout(timeoutId); resolve(); };
+  timeoutId = window.setTimeout(finish, 6000);
+  sdk.addEventListener('load', finish, { once: true });
+  sdk.addEventListener('error', finish, { once: true });
+});
+</script>
+<style>
+:root{--ink:#21194b;--muted:#827d9c;--purple:#6246c7;--purple2:#8068df;--line:#ece9f5;--white:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:"DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#f7f6fb}
+h1,h2,h3,.brand-name{font-family:"Outfit",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,textarea{font:inherit}
+button{cursor:pointer}
+.loading-screen{min-height:100vh;display:grid;place-items:center}
+.loading-ring{width:40px;height:40px;border-radius:50%;border:4px solid #e2ddf2;border-top-color:var(--purple);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.app{min-height:100vh;display:grid;grid-template-columns:238px minmax(0,1fr)}
+.app.hidden{display:none}
+.sidebar{background:#fff;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;min-height:100vh}
+.brand{display:flex;align-items:center;gap:11px;padding:0 10px 30px}
+.brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#7459dc,#5035b3);display:grid;place-items:center;color:#fff;font-weight:800;font-size:19px;box-shadow:0 5px 12px #654ac344;overflow:visible;position:relative;perspective:120px;transform-style:preserve-3d;z-index:0}
+.brand-mark:hover{z-index:4}
+.brand-mark .panda-logo{width:100%;height:100%;display:block;overflow:visible;transform-origin:50% 72%;filter:drop-shadow(0 1px 1px rgba(20,15,40,.16))}
+.brand-mark:hover .panda-logo{animation:panda-pop 2.1s cubic-bezier(.36,.07,.19,.97) infinite;filter:drop-shadow(0 5px 3px rgba(20,15,40,.32))}
+.brand-mark .panda-eye-open,.brand-mark .panda-wink{transition:opacity .12s ease}
+.brand-mark .panda-wink{opacity:0}
+.brand-mark:hover .panda-eye-open--right{animation:panda-eye-blink 2.1s ease-in-out infinite}
+.brand-mark:hover .panda-wink--right{animation:panda-wink-blink 2.1s ease-in-out infinite}
+.brand-mark .panda-tassel{transform-box:fill-box;transform-origin:50% 0}
+.brand-mark:hover .panda-tassel{animation:panda-tassel-shake 2.1s ease-in-out infinite}
+@keyframes panda-pop{0%,30%,100%{transform:translate3d(0,0,0) scale(1) rotate(0)}8%{transform:translate3d(0,-2px,5px) scale(1.13) rotate(-4deg)}16%{transform:translate3d(0,-3px,8px) scale(1.17) rotate(1deg)}24%{transform:translate3d(0,-1px,4px) scale(1.1) rotate(3deg)}}
+@keyframes panda-tassel-shake{0%,30%,100%{transform:rotate(0)}8%{transform:rotate(-18deg)}16%{transform:rotate(14deg)}24%{transform:rotate(-8deg)}}
+@keyframes panda-eye-blink{0%,14%,28%,100%{opacity:1}18%,24%{opacity:0}}
+@keyframes panda-wink-blink{0%,14%,28%,100%{opacity:0}18%,24%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.brand-mark .panda-eye-open,.brand-mark .panda-wink{transition:none}.brand-mark:hover .panda-logo,.brand-mark:hover .panda-tassel,.brand-mark:hover .panda-eye-open--right,.brand-mark:hover .panda-wink--right{animation:none}}
+.brand-name{font-weight:800;font-size:19px;letter-spacing:-.5px}
+.brand-sub{font-size:10px;color:var(--muted);margin-top:2px;letter-spacing:.3px}
+.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:#aaa5bc;padding:0 12px 10px}
+.nav{display:grid;gap:5px}
+.nav-item{border:0;background:transparent;color:#77728e;display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;text-align:left;text-decoration:none;font-size:13px;font-weight:600;transition:.18s}
+.nav-icon{width:18px;height:18px;flex:none;color:var(--purple)}
+.nav-item:hover{background:#f7f5fd;color:var(--purple)}
+.nav-item.active{background:#f0edfc;color:var(--purple);font-weight:750}
+.main{min-width:0;padding:24px 30px 30px;max-width:1450px;width:100%;margin:0 auto}
+.topbar{height:44px;display:flex;align-items:center;justify-content:flex-end;gap:18px;margin-bottom:24px}
+.topbar-actions{display:flex;align-items:center;gap:14px}
+.user{display:flex;align-items:center;gap:9px}
+.user-menu{position:relative}
+.user-trigger{margin:-4px;padding:4px;border:0;border-radius:10px;background:transparent;color:inherit;text-align:left;transition:background .16s}
+.user-trigger:hover{background:#f7f5fd}
+.profile-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:30;min-width:150px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(42,29,91,.14)}
+.profile-menu[hidden]{display:none}
+.profile-menu button{width:100%;border:0;border-radius:7px;background:transparent;color:var(--ink);padding:9px 10px;text-align:left;font-size:12px;font-weight:650}
+.profile-menu button:hover{background:#f7f5fd;color:var(--purple)}
+.profile-menu button.menu-logout{color:#a44959}
+.profile-menu button.menu-logout:hover{background:#fff2f3;color:#b42338}
+.avatar{width:34px;height:34px;border-radius:50%;background:#e9e3fb;color:#6246c7;display:grid;place-items:center;font-weight:750;font-size:12px;overflow:hidden}
+.avatar-photo{width:100%;height:100%;object-fit:cover}
+.avatar-initial[hidden],.avatar-photo[hidden]{display:none}
+.user-name{font-size:12px;font-weight:700}
+.user-role{font-size:10px;color:var(--muted);margin-top:2px}
+.theme-switch{width:68px;height:36px;flex:none;position:relative;display:flex;align-items:center;justify-content:space-between;padding:0 9px;border:1px solid #e7e1f5;border-radius:999px;background:linear-gradient(135deg,#fff8d9,#f0eaff);color:#7661b8;box-shadow:inset 0 1px 3px rgba(47,31,93,.08);transition:background .3s,border-color .3s;cursor:pointer;overflow:hidden}
+.theme-symbol{position:relative;z-index:1;font-size:15px;line-height:1;transition:opacity .25s,transform .3s}
+.sun-symbol{color:#d99b25}.moon-symbol{color:#c8c2e6}
+.theme-knob{position:absolute;z-index:2;left:3px;top:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 7px rgba(44,30,84,.2);transition:transform .32s cubic-bezier(.2,.8,.2,1),background .3s}
+.theme-switch[aria-checked="true"]{background:linear-gradient(135deg,#282442,#494067);border-color:#51496e}
+.theme-switch[aria-checked="true"] .theme-knob{transform:translateX(32px);background:#dcd5ff}
+.theme-switch[aria-checked="true"] .sun-symbol{opacity:.45}
+.theme-switch[aria-checked="true"] .moon-symbol{color:#fff}
+.theme-switch:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid #a99af0;outline-offset:3px}
+.page-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin:0 0 20px}
+.eyebrow{font-size:10px;letter-spacing:1.1px;text-transform:uppercase;color:var(--purple);font-weight:750;margin-bottom:7px}
+.page-heading h1{font-size:clamp(24px,3vw,34px);line-height:1.15;letter-spacing:-.8px;margin:0 0 8px}
+.page-heading p{font-size:13px;line-height:1.6;color:var(--muted);margin:0;max-width:620px}
+.online{font-size:11px;color:#25865f;display:flex;align-items:center;gap:7px;white-space:nowrap;padding-bottom:4px}
+.online:before{content:"";width:7px;height:7px;border-radius:50%;background:#35bd8b;box-shadow:0 0 0 3px #35bd8b20}
+.tutor-card{height:min(690px,calc(100vh - 190px));min-height:470px;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 26px rgba(42,29,91,.055);overflow:hidden}
+.chat-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.tutor-identity{display:flex;align-items:center;gap:11px;min-width:0}
+.tutor-avatar{width:40px;height:40px;border-radius:13px;background:#f0edfc;color:var(--purple);display:grid;place-items:center;font-size:20px;flex:none}
+.tutor-identity strong{display:block;font-size:13px}
+.tutor-identity span{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.new-chat{border:1px solid var(--line);background:#fff;color:var(--purple);border-radius:8px;padding:8px 11px;font-size:11px;font-weight:700;white-space:nowrap}
+.new-chat:hover{background:#f7f5fd}
+.chat-body{flex:1;min-height:0;overflow-y:auto;padding:24px clamp(16px,5vw,56px);background:#fbfaff;display:flex;flex-direction:column;gap:16px}
+.welcome-state{margin:auto;max-width:660px;width:100%;text-align:center;padding:18px 0}
+.welcome-state[hidden]{display:none}
+.welcome-symbol{width:54px;height:54px;margin:0 auto 15px;border-radius:17px;background:#f0edfc;color:var(--purple);display:grid;place-items:center;font-size:25px}
+.welcome-state h2{font-size:20px;letter-spacing:-.3px;margin:0 0 8px}
+.welcome-state p{font-size:12px;line-height:1.6;color:var(--muted);margin:0 auto 22px;max-width:460px}
+.prompt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:left}
+.prompt-button{border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:12px;text-align:left;font-size:11px;line-height:1.45;transition:border-color .15s,background .15s}
+.prompt-button:hover{border-color:#c7b9f4;background:#f8f6ff}
+.bot-row,.user-row{display:flex;gap:10px;align-items:flex-start}
+.user-row{justify-content:flex-end}
+.message-avatar{width:30px;height:30px;border-radius:10px;background:#eae4fc;color:var(--purple);display:grid;place-items:center;font-size:13px;flex:none}
+.bot-message,.user-message{font-size:13px;line-height:1.6;padding:11px 14px;max-width:min(78%,680px);white-space:pre-wrap;overflow-wrap:anywhere}
+.bot-message{color:#514b67;background:#fff;border:1px solid #eeeaf7;border-radius:0 12px 12px 12px}
+.user-message{color:#fff;background:linear-gradient(105deg,#6246c7,#8068df);border-radius:12px 0 12px 12px}
+.composer-wrap{padding:14px clamp(16px,5vw,56px) 12px;border-top:1px solid var(--line);background:#fff}
+.chat-form{display:flex;align-items:flex-end;gap:10px;border:1px solid #e6e1f1;border-radius:13px;padding:8px 9px 8px 14px;background:#fff}
+.chat-form:focus-within{border-color:#b9aaf0;box-shadow:0 0 0 3px #8068df18}
+.chat-form textarea{display:block;flex:1;min-width:0;max-height:130px;resize:none;border:0;outline:0;background:transparent;color:var(--ink);font-size:13px;line-height:1.5;padding:6px 0}
+.chat-form textarea::placeholder{color:#aaa5bc}
+.send-button{width:38px;height:38px;flex:none;border:0;border-radius:10px;background:var(--purple);color:#fff;font-size:18px;transition:background .15s}
+.send-button:hover{background:#5035b3}
+.send-button:disabled{opacity:.55;cursor:wait}
+.chat-note{text-align:center;color:#aaa5bc;font-size:10px;margin:9px 0 0}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#28204f;color:#fff;border-radius:10px;padding:11px 16px;font-size:12px;box-shadow:0 8px 25px #20174433;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+body.dark{--ink:#eeeafc;--muted:#aaa4c2;--line:#3a3452;background:#191629;color:var(--ink)}
+body.dark .sidebar,body.dark .tutor-card,body.dark .chat-header,body.dark .composer-wrap{background:#242039;border-color:#3a3452;color:var(--ink)}
+body.dark .nav-item{color:#b5afca}
+body.dark .nav-icon{color:#c2b3ff}
+body.dark .nav-item:hover,body.dark .nav-item.active{background:#352d54;color:#c2b3ff}
+body.dark .user-trigger:hover{background:#352d54}
+body.dark .profile-menu{background:#242039;border-color:#3a3452}
+body.dark .profile-menu button{color:var(--ink)}
+body.dark .profile-menu button:hover{background:#352d54;color:#c2b3ff}
+body.dark .nav-label{color:#817a9b}
+body.dark .profile-menu button.menu-logout{color:#f08b95}
+body.dark .profile-menu button.menu-logout:hover{background:#492b3c;color:#ffabb2}
+body.dark .avatar,.dark .tutor-avatar,.dark .message-avatar,.dark .welcome-symbol{background:#403663;color:#d6caff}
+body.dark .chat-body{background:#1d1a30}
+body.dark .bot-message{background:#2b2642;border-color:#40375e;color:#e2ddf1}
+body.dark .prompt-button{background:#242039;border-color:#3a3452;color:var(--ink)}
+body.dark .prompt-button:hover{background:#352d54;border-color:#51496e}
+body.dark .new-chat{background:#2b2642;border-color:#40375e;color:#d6caff}
+body.dark .chat-form{background:#2b2642;border-color:#40375e}
+body.dark .chat-form textarea{color:var(--ink)}
+body.dark .chat-form textarea::placeholder{color:#817a9b}
+body.dark .toast{background:#eeeafc;color:#21194b}
+@media(max-width:1150px){.app{grid-template-columns:205px minmax(0,1fr)}.main{padding:20px}}
+@media(max-width:900px){.app{grid-template-columns:72px minmax(0,1fr)}.sidebar{padding:20px 9px}.brand{justify-content:center;padding:0 0 28px}.brand-name,.brand-sub,.nav-label,.nav-text{display:none}.nav-item{justify-content:center;padding:12px 0}.main{padding:18px}}
+@media(max-width:620px){.main{padding:14px}.user-meta{display:none}.page-heading{align-items:flex-start}.online{padding-top:7px}.tutor-card{height:calc(100vh - 190px);min-height:420px}.chat-header{padding:13px}.chat-body{padding:16px}.prompt-grid{grid-template-columns:1fr}.bot-message,.user-message{max-width:88%}.composer-wrap{padding:12px 12px 10px}}
+@media(prefers-reduced-motion:reduce){.theme-switch,.theme-symbol,.theme-knob,.nav-item,.prompt-button,.send-button,.new-chat{transition:none}}
+</style>
+</head>
+<body>
+<div class="loading-screen" id="loadingScreen" aria-label="Loading"><div class="loading-ring"></div></div>
+<div class="page-transition-overlay" id="pageTransition" role="status" aria-label="Loading next page"><div class="page-transition-spinner" aria-hidden="true"></div></div>
+<div class="app hidden" id="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark" aria-hidden="true"><svg class="panda-logo" viewBox="0 0 48 48" focusable="false"><circle cx="13" cy="21" r="7.5" fill="#211b30"/><circle cx="35" cy="21" r="7.5" fill="#211b30"/><circle cx="13" cy="21" r="3.3" fill="#6a5364"/><circle cx="35" cy="21" r="3.3" fill="#6a5364"/><ellipse cx="24" cy="30" rx="16.5" ry="15" fill="#fffdf8" stroke="#e9e1d7" stroke-width=".7"/><ellipse cx="18" cy="27.5" rx="4.3" ry="5.4" transform="rotate(18 18 27.5)" fill="#30283b"/><ellipse cx="30" cy="27.5" rx="4.3" ry="5.4" transform="rotate(-18 30 27.5)" fill="#30283b"/><circle class="panda-eye-open" cx="18" cy="27.5" r="1.35" fill="#fff"/><circle class="panda-eye-open panda-eye-open--right" cx="30" cy="27.5" r="1.35" fill="#fff"/><path class="panda-wink panda-wink--right" d="M27.2 28.1q2.8 2.2 5.6 0" fill="none" stroke="#fffdf8" stroke-width="1.6" stroke-linecap="round"/><circle cx="15.2" cy="33.8" r="1.6" fill="#f3a5b4" opacity=".8"/><circle cx="32.8" cy="33.8" r="1.6" fill="#f3a5b4" opacity=".8"/><ellipse cx="24" cy="33" rx="2.4" ry="1.7" fill="#211b30"/><path d="M24 34.7c-1.5 2-3.3 2.2-4.8 1.1m4.8-1.1c1.5 2 3.3 2.2 4.8 1.1" fill="none" stroke="#211b30" stroke-width="1" stroke-linecap="round"/><path d="m8 14 16-8 16 8-16 7z" fill="#4a348d" stroke="#f3c65e" stroke-width=".8" stroke-linejoin="round"/><circle cx="24" cy="13.8" r=".9" fill="#f3c65e"/><path d="M14 17v3q10 6 20 0v-3" fill="#6048ad" stroke="#f3c65e" stroke-width=".8" stroke-linejoin="round"/><g class="panda-tassel"><path d="M39.5 14v8" fill="none" stroke="#f3c65e" stroke-width="1.5" stroke-linecap="round"/><circle cx="39.5" cy="23" r="1.6" fill="#f3c65e"/></g></svg></div><div><div class="brand-name">SkillAI</div><div class="brand-sub">LEARN · PRACTICE · GROW</div></div></div>
+    <div class="nav-label">Workspace</div>
+    <nav class="nav" aria-label="Main navigation">
+      <a class="nav-item" href="dashboard.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="nav-text">Dashboard</span></a>
+      <a class="nav-item" href="subtopics.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20"/><path d="M8 7h8M8 10h8"/></svg><span class="nav-text">My Learning</span></a>
+      <button class="nav-item" type="button" data-toast="Assessments are coming soon."><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8 12l2 2 5-5M8 17h8"/></svg><span class="nav-text">Assessments</span></button>
+      <a class="nav-item active" href="ai-tutor.html" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span class="nav-text">AI Tutor</span></a>
+      <button class="nav-item" type="button" data-toast="Recommendations are coming soon."><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9z"/></svg><span class="nav-text">Recommendations</span></button>
+      <button class="nav-item" type="button" data-toast="Analytics are coming soon."><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h17"/><path d="M8 16v-4M13 16V8M18 16v-7"/></svg><span class="nav-text">Analytics</span></button>
+    </nav>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-actions">
+        <div class="user-menu" id="userMenu">
+          <button class="user user-trigger" id="userMenuToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="profileMenu" aria-label="Open account menu" title="Open account menu">
+            <div class="avatar"><img class="avatar-photo" id="avatarPhoto" alt="" hidden><span class="avatar-initial" id="avatarInitial">S</span></div>
+            <div class="user-meta"><div class="user-name" id="userName">Student</div><div class="user-role">Student</div></div>
+          </button>
+          <div class="profile-menu" id="profileMenu" hidden><button type="button" id="viewProfileBtn">View profile</button><button type="button" class="menu-logout" id="logoutBtn">Log out</button></div>
+        </div>
+        <button class="theme-switch" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="Switch to dark mode" title="Switch to dark mode">
+          <span class="theme-symbol sun-symbol" aria-hidden="true">☀</span><span class="theme-symbol moon-symbol" aria-hidden="true">☾</span><span class="theme-knob" aria-hidden="true"></span>
+        </button>
+      </div>
+    </header>
+    <section class="page-heading">
+      <div><div class="eyebrow">Learning support</div><h1>AI Tutor</h1><p>Ask questions, explore difficult concepts, and work through ideas at your own pace.</p></div>
+      <span class="online">Ready to help</span>
+    </section>
+    <section class="tutor-card" aria-label="AI Tutor chat">
+      <header class="chat-header">
+        <div class="tutor-identity"><div class="tutor-avatar" aria-hidden="true">&#10022;</div><div><strong>SkillAI Tutor</strong><span>Ask about your lessons or study topics</span></div></div>
+        <button class="new-chat" id="newChatBtn" type="button">New chat</button>
+      </header>
+      <div class="chat-body" id="chatBody" role="log" aria-live="polite" aria-relevant="additions">
+        <div class="welcome-state" id="welcomeState">
+          <div class="welcome-symbol" aria-hidden="true">&#10022;</div>
+          <h2>What would you like to learn?</h2>
+          <p>Choose a starter question or type your own. Tutor replies are demo responses until an AI service is connected.</p>
+          <div class="prompt-grid">
+            <button class="prompt-button" type="button" data-prompt="Explain data structures in simple terms">Explain data structures in simple terms</button>
+            <button class="prompt-button" type="button" data-prompt="Help me understand time complexity">Help me understand time complexity</button>
+            <button class="prompt-button" type="button" data-prompt="Give me a practice question about databases">Give me a practice question about databases</button>
+            <button class="prompt-button" type="button" data-prompt="How should I break down a difficult topic?">How should I break down a difficult topic?</button>
+          </div>
+        </div>
+      </div>
+      <div class="composer-wrap">
+        <form class="chat-form" id="chatForm">
+          <textarea id="questionInput" rows="1" placeholder="Ask your tutor a question..." aria-label="Ask your tutor a question"></textarea>
+          <button class="send-button" id="sendButton" aria-label="Send question" type="submit">&#10148;</button>
+        </form>
+        <p class="chat-note">AI Tutor preview · Replies are sample text and are not generated by an AI service yet.</p>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const SUPABASE_URL = 'PASTE_YOUR_SUPABASE_URL_HERE';
+const SUPABASE_ANON_KEY = 'PASTE_YOUR_ANON_KEY_HERE';
+const SUPABASE_CONFIGURED =
+  !SUPABASE_URL.startsWith('PASTE_') && !SUPABASE_ANON_KEY.startsWith('PASTE_');
+let supabaseClient = null;
+async function getSupabaseClient() {
+  if (!SUPABASE_CONFIGURED) return null;
+  if (supabaseClient) return supabaseClient;
+  await window.skillaiSupabaseReady;
+  if (!window.supabase) return null;
+  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  return supabaseClient;
+}
+const $ = (id) => document.getElementById(id);
+let toastTimer;
+function notify(message) {
+  const toast = $('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+}
+
+const userMenu = $('userMenu');
+const userMenuToggle = $('userMenuToggle');
+const profileMenu = $('profileMenu');
+function closeUserMenu() {
+  userMenuToggle.setAttribute('aria-expanded', 'false');
+  profileMenu.hidden = true;
+}
+userMenuToggle.addEventListener('click', () => {
+  const isOpen = userMenuToggle.getAttribute('aria-expanded') === 'true';
+  userMenuToggle.setAttribute('aria-expanded', String(!isOpen));
+  profileMenu.hidden = isOpen;
+  if (!isOpen) $('viewProfileBtn').focus();
+});
+$('viewProfileBtn').addEventListener('click', () => { navigateWithTransition('profile.html'); });
+document.addEventListener('click', (event) => {
+  if (!userMenu.contains(event.target)) closeUserMenu();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && userMenuToggle.getAttribute('aria-expanded') === 'true') {
+    closeUserMenu();
+    userMenuToggle.focus();
+  }
+});
+
+const themeToggle = $('themeToggle');
+function setTheme(dark) {
+  document.body.classList.toggle('dark', dark);
+  themeToggle.setAttribute('aria-checked', String(dark));
+  themeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+  themeToggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+}
+let savedTheme = 'light';
+try { savedTheme = localStorage.getItem('skillai-theme') || 'light'; } catch (error) {}
+setTheme(savedTheme === 'dark');
+themeToggle.addEventListener('click', () => {
+  const dark = !document.body.classList.contains('dark');
+  setTheme(dark);
+  try { localStorage.setItem('skillai-theme', dark ? 'dark' : 'light'); } catch (error) {}
+});
+window.addEventListener('storage', (event) => {
+  if (event.key === 'skillai-theme') setTheme(event.newValue === 'dark');
+});
+
+(async () => {
+  const client = await getSupabaseClient();
+  if (SUPABASE_CONFIGURED && !client) {
+    $('loadingScreen').setAttribute('role', 'alert');
+    $('loadingScreen').textContent = 'Could not load the sign-in service. Check your connection and reload.';
+    return;
+  }
+  const session = client ? (await client.auth.getSession()).data.session : null;
+  const demoEmail = client ? null : sessionStorage.getItem('skillai-demo-email');
+  if (!session && !demoEmail) {
+    window.location.replace('skillai-login.html');
+    return;
+  }
+  const user = session && session.user;
+  const accountName = (user && user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name))
+    || (user && user.email ? user.email.split('@')[0] : demoEmail ? demoEmail.split('@')[0] : 'Student');
+  let savedProfile = {};
+  try {
+    const rawProfile = localStorage.getItem('skillai-profile-data');
+    if (rawProfile) {
+      const parsedProfile = JSON.parse(rawProfile);
+      if (!parsedProfile || typeof parsedProfile !== 'object' || Array.isArray(parsedProfile)) {
+        throw new Error('Saved profile data has an invalid format.');
+      }
+      savedProfile = parsedProfile;
+    }
+  } catch (error) {
+    notify('Saved profile settings could not be loaded.');
+  }
+  const name = typeof savedProfile.fullName === 'string' && savedProfile.fullName.trim()
+    ? savedProfile.fullName.trim() : accountName;
+  const avatarPhoto = typeof savedProfile.avatarDataUrl === 'string'
+    && /^data:image\/(?:jpeg|png|webp);base64,/.test(savedProfile.avatarDataUrl)
+    ? savedProfile.avatarDataUrl : '';
+  const pretty = name.charAt(0).toUpperCase() + name.slice(1);
+  $('userName').textContent = pretty;
+  $('avatarInitial').textContent = pretty.charAt(0).toUpperCase();
+  $('avatarInitial').hidden = Boolean(avatarPhoto);
+  $('avatarPhoto').hidden = !avatarPhoto;
+  if (avatarPhoto) $('avatarPhoto').src = avatarPhoto;
+  $('loadingScreen').remove();
+  $('app').classList.remove('hidden');
+})();
+
+$('logoutBtn').addEventListener('click', async () => {
+  sessionStorage.removeItem('skillai-demo-email');
+  const client = await getSupabaseClient();
+  if (client) await client.auth.signOut();
+  navigateWithTransition('skillai-login.html');
+});
+document.querySelectorAll('[data-toast]').forEach((el) =>
+  el.addEventListener('click', () => notify(el.getAttribute('data-toast')))
+);
+
+const chatBody = $('chatBody');
+const welcomeState = $('welcomeState');
+const questionInput = $('questionInput');
+const sendButton = $('sendButton');
+let replyTimer = 0;
+function addBubble(text, who) {
+  const row = document.createElement('div');
+  row.className = who === 'user' ? 'user-row' : 'bot-row';
+  if (who === 'bot') {
+    const avatar = document.createElement('div');
+    avatar.className = 'message-avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    avatar.textContent = '✦';
+    row.appendChild(avatar);
+  }
+  const message = document.createElement('div');
+  message.className = who === 'user' ? 'user-message' : 'bot-message';
+  message.textContent = text;
+  row.appendChild(message);
+  chatBody.appendChild(row);
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+function submitQuestion() {
+  const question = questionInput.value.trim();
+  if (!question || sendButton.disabled) return;
+  welcomeState.hidden = true;
+  addBubble(question, 'user');
+  questionInput.value = '';
+  questionInput.style.height = 'auto';
+  sendButton.disabled = true;
+  replyTimer = window.setTimeout(() => {
+    addBubble('Great question! I can break "' + question + '" down step by step. This is a sample response until an AI service is connected.', 'bot');
+    sendButton.disabled = false;
+    replyTimer = 0;
+    questionInput.focus();
+  }, 650);
+}
+$('chatForm').addEventListener('submit', (event) => {
+  event.preventDefault();
+  submitQuestion();
+});
+questionInput.addEventListener('input', () => {
+  questionInput.style.height = 'auto';
+  questionInput.style.height = Math.min(questionInput.scrollHeight, 130) + 'px';
+});
+questionInput.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && !event.shiftKey) {
+    event.preventDefault();
+    $('chatForm').requestSubmit();
+  }
+});
+document.querySelectorAll('[data-prompt]').forEach((button) => {
+  button.addEventListener('click', () => {
+    questionInput.value = button.getAttribute('data-prompt');
+    submitQuestion();
+  });
+});
+$('newChatBtn').addEventListener('click', () => {
+  if (replyTimer) window.clearTimeout(replyTimer);
+  replyTimer = 0;
+  sendButton.disabled = false;
+  chatBody.replaceChildren(welcomeState);
+  welcomeState.hidden = false;
+  questionInput.value = '';
+  questionInput.style.height = 'auto';
+  questionInput.focus();
+});
+</script>
+<script src="page-transitions.js"></script>
+</body>
+</html>

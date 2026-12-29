@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillAI Dashboard</title>
+  <style>
+    :root{
+      --ink:#17134b; --purple:#4b32ba; --purple2:#6d5ad9;
+      --pale:#f5f3ff; --line:#d8d5fa;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#fff}
+    .top-title{height:82px;background:#bfc0fc;display:flex;align-items:flex-start;justify-content:center;padding-top:9px}
+    .title-pill{width:554px;height:64px;border-radius:28px;background:#322b75;color:#fff;text-align:center;padding-top:12px}
+    .title-pill h1{font-size:23px;line-height:25px;margin:0;font-weight:800}
+    .title-pill p{margin:2px 0 0;font-size:17px;color:#c5c3df}
+
+    .app{width:1142px;height:664px;margin:0 auto 22px;display:flex;border:1.5px solid #5140bc;border-radius:10px;overflow:hidden;background:#fbfbff}
+    .sidebar{width:182px;flex:none;background:#30257c;color:#fff;padding:14px 0 0}
+    .brand{height:74px;display:flex;align-items:center;padding:0 16px;gap:9px}
+    .brand svg{width:59px;height:59px;flex:none}
+    .brand-name{font-size:21px;font-weight:800;line-height:20px}.brand-name span{display:block;font-size:8px;font-weight:700;margin-top:7px}
+    .nav{margin-top:9px}.nav-item{height:47px;padding:0 18px 0 25px;display:flex;align-items:center;gap:12px;font-size:13px;color:#f1efff}.nav-item.active{background:#4b3e9d;color:#fff;font-weight:700}.nav-item svg{width:21px;height:21px;fill:currentColor;stroke:currentColor}.nav-item .label{white-space:nowrap}
+    .logout{margin-top:44px;border-top:1px solid rgba(255,255,255,.12);height:48px;display:flex;align-items:center;padding-left:25px;gap:12px;font-size:13px;color:#f1efff}
+
+    .main{width:960px;padding:10px 17px 14px 21px;overflow:hidden}
+    .header{height:45px;border:1.5px solid #deddf7;background:#fff;border-radius:10px;display:flex;align-items:center;padding:0 15px}
+    .search{width:479px;height:42px;display:flex;align-items:center;color:#6b63bd}.search svg{width:19px;height:19px}.search span{margin-left:12px;font-size:12px;color:#77729a}
+    .header-right{margin-left:auto;height:100%;display:flex;align-items:center;gap:14px}.bell{position:relative;width:24px;height:30px}.bell svg{width:22px;height:22px}.badge{position:absolute;right:-2px;top:-5px;width:16px;height:16px;border-radius:50%;background:#f04455;color:#fff;font-size:10px;text-align:center;line-height:16px;border:2px solid #fff}
+    .avatar{width:39px;height:39px;border-radius:50%;background:#dfe0ff;display:flex;align-items:center;justify-content:center}.avatar svg{width:27px;height:27px}
+    .hello{font-size:13px;line-height:17px}.hello strong{display:block;font-weight:500}.chevron{font-size:18px;margin-left:1px}
+
+    .welcome{height:112px;margin-top:11px;border:1.5px solid #e1defa;border-radius:13px;background:#f1effb;display:flex;align-items:flex-end;overflow:hidden}
+    .person{width:162px;height:112px;position:relative}.person svg{position:absolute;left:19px;bottom:-7px;width:148px;height:120px}
+    .welcome-copy{padding:23px 0 0 16px}.welcome-copy h2{margin:0 0 8px;font-size:29px;line-height:32px}.welcome-copy p{margin:0;font-size:17px}
+    .target{margin-left:auto;margin-right:37px;margin-bottom:14px;width:78px;height:78px}
+
+    .quick{height:74px;margin-top:11px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    .quick-card{height:54px;margin-top:0;border:1.5px solid #d9d6fa;border-radius:9px;background:#fff;display:flex;align-items:center;padding:0 18px 0 14px}.quick-card svg{width:31px;height:31px;fill:var(--purple)}.quick-card span{font-size:13px;font-weight:800;margin-left:10px}.quick-card b{margin-left:auto;font-size:20px;color:#4c38ba}
+
+    .middle{height:194px;display:grid;grid-template-columns:64.5% 34.5%;gap:10px}
+    .panel{border:1.5px solid #e1def8;border-radius:10px;background:#fff;position:relative}
+    .progress-panel{padding:12px 24px 10px}.panel-title{display:flex;align-items:center}.panel-title svg{width:24px;height:24px}.panel-title h3{font-size:15px;margin:0 0 0 9px}.panel-title .link{margin-left:auto;color:#4938c2;font-size:12px;font-weight:700}
+    .progress-body{height:145px;display:flex;align-items:flex-end;gap:22px;padding-top:8px}
+    .ring{width:147px;height:147px;border-radius:50%;border:12px solid #ebe8fc;border-top-color:#4d3bd1;border-right-color:#4d3bd1;transform:rotate(-20deg);display:flex;align-items:center;justify-content:center}.ring-inner{transform:rotate(20deg);text-align:center}.ring-inner strong{display:block;font-size:28px}.ring-inner span{display:block;font-size:13px;line-height:17px}
+    .bars{flex:1;padding-bottom:12px}.bar-row{height:29px;display:grid;grid-template-columns:76px 1fr 36px;align-items:center;font-size:12px;font-weight:700}.track{height:8px;border-radius:8px;background:#edf0f4;overflow:hidden}.fill{height:100%;border-radius:8px;background:#5a45d3}.pct{text-align:right}
+
+    .ai-panel{padding:12px 13px}.online{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700}.online i{width:8px;height:8px;border-radius:50%;background:#38bf69}
+    .bot-row{height:112px;display:flex;align-items:center;gap:10px}.bot{width:98px;height:98px}.bot-message{width:211px;margin-top:10px;background:#f2f0fb;border:1.5px solid #e3dffa;border-radius:9px;height:58px;padding:10px 12px;font-size:12px;line-height:16px}.ask-box{position:absolute;left:13px;right:13px;bottom:10px;height:43px;border:1.5px solid #e1def8;border-radius:9px;display:flex;align-items:center;padding:6px}.ask-box span{font-size:12px;color:#7772a1;margin-left:8px}.send{margin-left:auto;width:42px;height:36px;border-radius:8px;background:#4b38b9;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px}
+
+    .bottom{height:184px;margin-top:8px;display:grid;grid-template-columns:64.5% 34.5%;gap:10px}.bottom .panel{padding:12px 16px}.recommend-grid{height:130px;margin-top:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rec{height:123px;border:1.5px solid #e2def6;border-radius:9px;background:#faf9ff;text-align:center;padding:10px 6px}.rec-icon{width:54px;height:54px;margin:0 auto 5px;border-radius:10px;background:#eceafe;display:flex;align-items:center;justify-content:center}.rec-icon svg{width:38px;height:38px}.rec strong{display:block;font-size:12px}.rec small{display:block;font-size:9px;margin:5px 0}.rec button{border:0;border-radius:6px;background:#4534b5;color:#fff;height:25px;padding:0 12px;font-size:10px;font-weight:700}
+    .activity-list{margin-top:16px;padding-left:22px}.activity{height:44px;position:relative;display:flex;padding-left:20px}.activity:before{content:"";position:absolute;left:-12px;top:-16px;width:2px;height:58px;background:#e7e3fb}.activity i{position:absolute;left:-16px;top:4px;width:9px;height:9px;border-radius:50%;background:#5a43cd}.activity strong{display:block;font-size:12px}.activity span{display:block;font-size:10px;color:#77729a;margin-top:3px}
+  </style>
+</head>
+<body>
+  <div class="top-title"><div class="title-pill"><h1>Web Application Layout Diagram</h1><p>(AI-Powered Personalized Self-Learning and Skill Development System)</p></div></div>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <svg viewBox="0 0 64 64"><path d="M32 8 4 19l28 11 28-11L32 8Zm-20 19v14c0 7 9 12 20 12s20-5 20-12V27l-20 8-20-8Z" fill="#fff"/><path d="M58 21v16" stroke="#fff" stroke-width="4"/></svg>
+        <div class="brand-name">SkillAI<span>Learn · Practice · Grow</span></div>
+      </div>
+      <nav class="nav">
+        <div class="nav-item active"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-7v-7h-4v7H3Z" fill="none" stroke-width="2"/></svg><span>Dashboard</span></div>
+        <div class="nav-item"><svg viewBox="0 0 24 24"><path d="M3 5h8v14H3zm10 0h8v14h-8z" fill="none" stroke-width="2"/></svg><span>My Learning<br>(Path)</span></div>
+        <div class="nav-item"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zm3 4h8M8 11l2 2 5-5" fill="none" stroke-width="2"/></svg><span>Assessments</span></div>
+        <div class="nav-item"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zm4 4h8M8 12h8M8 15h5" fill="none" stroke-width="2"/></svg><span>AI Tutor</span></div>
+        <div class="nav-item"><svg viewBox="0 0 24 24"><path d="m12 3 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="none" stroke-width="1.7"/></svg><span>Recommendations</span></div>
+        <div class="nav-item"><svg viewBox="0 0 24 24"><path d="M4 20v-5h3v5zm6 0V9h3v11zm6 0V4h3v16z"/></svg><span>Analytics</span></div>
+        <div class="nav-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M5 21c0-5 2-8 7-8s7 3 7 8Z"/></svg><span>Profile</span></div>
+        <div class="nav-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10 2h4l1 3 3 1 2-1 2 3-2 2v4l2 2-2 3-3-1-3 2-1 2h-4l-1-3-3-1-2 1-2-3 2-2V9L1 7l2-3 3 1 3-2Z" fill="none"/></svg><span>Settings</span></div>
+      </nav>
+      <div class="logout"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 4H4v16h6M14 8l4 4-4 4M8 12h10"/></svg><span>Logout</span></div>
+    </aside>
+
+    <main class="main">
+      <header class="header">
+        <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="#312b76" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="m16 16 5 5"/></svg><span>Search topics, courses...</span></div>
+        <div class="header-right"><div class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="#39308e" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><b class="badge">1</b></div>
+          <div class="avatar"><svg viewBox="0 0 32 32"><circle cx="16" cy="10" r="6" fill="#5141af"/><path d="M5 27c0-7 4-11 11-11s11 4 11 11Z" fill="#5141af"/></svg></div><div class="hello">Hello,<strong>Seshadhri</strong></div><span class="chevron">⌄</span></div>
+      </header>
+
+      <section class="welcome">
+        <div class="person"><svg viewBox="0 0 150 120"><path d="M40 115V91c0-22 16-34 38-34s38 12 38 34v24Z" fill="#6c5dd8"/><path d="M66 59c-7-10-5-31 11-35 15-4 26 8 25 24-1 15-12 24-23 20Z" fill="#ffb98e"/><path d="M71 24c12-5 24 3 29 12-10-2-18-6-26-12Z" fill="#312c78"/><path d="M55 72 31 115h43l12-43Z" fill="#654cbf"/><path d="M27 115h61l-10-34H45Z" fill="#312c78"/><path d="M62 64c7 5 16 5 23 0" fill="none" stroke="#30256e" stroke-width="2"/><circle cx="84" cy="45" r="2" fill="#30256e"/><circle cx="62" cy="45" r="2" fill="#30256e"/><path d="M55 74c-9-4-15-12-16-20l-8 8 9 24Z" fill="#6c5dd8"/></svg></div>
+        <div class="welcome-copy"><h2>Welcome Back, Seshadhri!</h2><p>Continue your learning journey towards your goals.</p></div>
+        <svg class="target" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="none" stroke="#6251cf" stroke-width="8"/><circle cx="40" cy="40" r="20" fill="none" stroke="#6251cf" stroke-width="7"/><circle cx="40" cy="40" r="7" fill="#6251cf"/><path d="M40 40 72 8m-3 1 1 12 9-10-12 0Z" fill="#6251cf"/></svg>
+      </section>
+
+      <section class="quick">
+        <div class="quick-card"><svg viewBox="0 0 24 24"><path d="M3 5c3-1 6-1 9 1v14c-3-2-6-2-9-1Zm18 0c-3-1-6-1-9 1v14c3-2 6-2 9-1Z"/></svg><span>Continue Learning</span><b>›</b></div>
+        <div class="quick-card"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6Zm3 4h6M9 11l2 2 5-5" fill="none" stroke="#4b32ba" stroke-width="2"/></svg><span>Take Assessment</span><b>›</b></div>
+        <div class="quick-card"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3Z"/><circle cx="8" cy="12" r="1" fill="#fff"/><circle cx="12" cy="12" r="1" fill="#fff"/><circle cx="16" cy="12" r="1" fill="#fff"/></svg><span>Ask AI Tutor</span><b>›</b></div>
+        <div class="quick-card"><svg viewBox="0 0 24 24"><path d="m12 2 3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/></svg><span>View Recommendations</span><b>›</b></div>
+      </section>
+
+      <section class="middle">
+        <div class="panel progress-panel"><div class="panel-title"><svg viewBox="0 0 24 24"><path d="M3 20v-5h3v5zm5 0v-8h3v8zm5 0V8h3v12zm5 0V4h3v16z" fill="#4938b8"/></svg><h3>Your Learning Progress</h3><span class="link">View Details →</span></div>
+          <div class="progress-body"><div class="ring"><div class="ring-inner"><strong>72%</strong><span>Overall<br>Progress</span></div></div>
+            <div class="bars"><div class="bar-row"><span>DSA</span><div class="track"><div class="fill" style="width:90%"></div></div><span class="pct">90%</span></div><div class="bar-row"><span>DBMS</span><div class="track"><div class="fill" style="width:70%;background:#5b72df"></div></div><span class="pct">70%</span></div><div class="bar-row"><span>CN</span><div class="track"><div class="fill" style="width:60%;background:#38c6a0"></div></div><span class="pct">60%</span></div><div class="bar-row"><span>Maths</span><div class="track"><div class="fill" style="width:50%;background:#ff6a44"></div></div><span class="pct">50%</span></div></div>
+          </div>
+        </div>
+        <div class="panel ai-panel"><div class="panel-title"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3Z"/><circle cx="8" cy="12" r="1" fill="#fff"/><circle cx="12" cy="12" r="1" fill="#fff"/><circle cx="16" cy="12" r="1" fill="#fff"/></svg><h3>AI Tutor</h3><span class="online"><i></i>Online</span></div>
+          <div class="bot-row"><svg class="bot" viewBox="0 0 100 100"><rect x="20" y="25" rx="18" width="60" height="48" fill="#b7c0ff"/><rect x="27" y="32" rx="12" width="46" height="31" fill="#26325e"/><circle cx="39" cy="47" r="3" fill="#fff"/><circle cx="61" cy="47" r="3" fill="#fff"/><path d="M43 57h14" stroke="#70d9cf" stroke-width="3"/><line x1="50" y1="25" x2="50" y2="10" stroke="#6e5ae0" stroke-width="4"/><circle cx="50" cy="9" r="5" fill="#6e5ae0"/><path d="M30 68 20 82m50-14 10 14" stroke="#6e5ae0" stroke-width="5"/></svg><div class="bot-message">Hi! I'm your AI Tutor.<br>Ask me anything about your topics,<br>or get help with doubts!</div></div>
+          <div class="ask-box"><span>Type your question...</span><div class="send">➤</div></div>
+        </div>
+      </section>
+
+      <section class="bottom">
+        <div class="panel"><div class="panel-title"><svg viewBox="0 0 24 24"><path d="m12 2 3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="#4b38b5"/></svg><h3>Recommended For You</h3><span class="link">View All →</span></div><div class="recommend-grid">
+          <div class="rec"><div class="rec-icon"><svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="5" fill="#4e40b7"/><circle cx="10" cy="15" r="5" fill="#4e40b7"/><circle cx="40" cy="15" r="5" fill="#4e40b7"/><circle cx="10" cy="38" r="5" fill="#4e40b7"/><circle cx="40" cy="38" r="5" fill="#4e40b7"/><path d="M14 18l7 5m10 0 7-5M15 35l7-7m11 7-7-7" stroke="#4e40b7" stroke-width="3"/></svg></div><strong>Computer Networks</strong><small>Focus: TCP/IP, Routing</small><button>Start Learning</button></div>
+          <div class="rec"><div class="rec-icon"><svg viewBox="0 0 50 50"><rect x="7" y="7" width="36" height="36" rx="5" fill="#4c36ba"/><text x="25" y="32" text-anchor="middle" fill="#fff" font-size="22" font-family="Arial">&lt;/&gt;</text></svg></div><strong>Compiler Design</strong><small>Focus: Parsing, SDT</small><button>Start Learning</button></div>
+          <div class="rec"><div class="rec-icon"><svg viewBox="0 0 50 50"><ellipse cx="25" cy="12" rx="16" ry="7" fill="#302a72"/><path d="M9 12v25c0 4 7 7 16 7s16-3 16-7V12c0 4-7 7-16 7S9 16 9 12Z" fill="#302a72"/><ellipse cx="25" cy="24" rx="16" ry="6" fill="#302a72"/></svg></div><strong>Database Systems</strong><small>Focus: SQL, Normalization</small><button>Start Learning</button></div>
+        </div></div>
+        <div class="panel"><div class="panel-title"><svg viewBox="0 0 24 24" fill="none" stroke="#4b38b5" stroke-width="2"><path d="M12 4a8 8 0 1 1-7 4M12 4v8l5 3M12 4H7"/></svg><h3>Recent Activity</h3><span class="link">View All →</span></div><div class="activity-list"><div class="activity"><i></i><div><strong>Completed: Arrays and Lists Quiz</strong><span>2 hours ago</span></div></div><div class="activity"><i></i><div><strong>Viewed: DSA – Time Complexity Notes</strong><span>5 hours ago</span></div></div><div class="activity"><i></i><div><strong>Asked a doubt in AI Tutor</strong><span>1 day ago</span></div></div></div></div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

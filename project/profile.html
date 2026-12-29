@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..900&family=Outfit:wght@400..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="page-transitions.css" rel="stylesheet">
+<title>SkillAI | Profile</title>
+<script async id="supabaseSdk" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+window.skillaiSupabaseReady = new Promise((resolve) => {
+  const sdk = document.getElementById('supabaseSdk');
+  if (window.supabase || !sdk) { resolve(); return; }
+  let timeoutId;
+  const finish = () => { window.clearTimeout(timeoutId); resolve(); };
+  timeoutId = window.setTimeout(finish, 6000);
+  sdk.addEventListener('load', finish, { once: true });
+  sdk.addEventListener('error', finish, { once: true });
+});
+</script>
+<style>
+:root{
+  --ink:#21194b;--muted:#827d9c;--purple:#6246c7;--purple2:#8068df;
+  --line:#ece9f5;--shadow:0 8px 26px rgba(42,29,91,.055);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:"DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#f7f6fb}
+h1,h2,h3,.brand-name{font-family:"Outfit",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,a{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+.app{min-height:100vh;display:grid;grid-template-columns:238px minmax(0,1fr)}
+.app[hidden]{display:none}
+.loading-screen{min-height:100vh;display:grid;place-items:center}
+.loading-ring{width:40px;height:40px;border-radius:50%;border:4px solid #e2ddf2;border-top-color:var(--purple);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sidebar{background:#fff;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;min-height:100vh}
+.brand{display:flex;align-items:center;gap:11px;padding:0 10px 30px}
+.brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#7459dc,#5035b3);display:grid;place-items:center;color:#fff;font-weight:800;font-size:19px;box-shadow:0 5px 12px #654ac344;overflow:visible;position:relative;perspective:120px;transform-style:preserve-3d;z-index:0}
+.brand-mark:hover{z-index:4}
+.brand-mark .panda-logo{width:100%;height:100%;display:block;overflow:visible;transform-origin:50% 72%;filter:drop-shadow(0 1px 1px rgba(20,15,40,.16))}
+.brand-mark:hover .panda-logo{animation:panda-pop 2.1s cubic-bezier(.36,.07,.19,.97) infinite;filter:drop-shadow(0 5px 3px rgba(20,15,40,.32))}
+.brand-mark .panda-eye-open,.brand-mark .panda-wink{transition:opacity .12s ease}
+.brand-mark .panda-wink{opacity:0}
+.brand-mark:hover .panda-eye-open--right{animation:panda-eye-blink 2.1s ease-in-out infinite}
+.brand-mark:hover .panda-wink--right{animation:panda-wink-blink 2.1s ease-in-out infinite}
+.brand-mark .panda-tassel{transform-box:fill-box;transform-origin:50% 0}
+.brand-mark:hover .panda-tassel{animation:panda-tassel-shake 2.1s ease-in-out infinite}
+@keyframes panda-pop{0%,30%,100%{transform:translate3d(0,0,0) scale(1) rotate(0)}8%{transform:translate3d(0,-2px,5px) scale(1.13) rotate(-4deg)}16%{transform:translate3d(0,-3px,8px) scale(1.17) rotate(1deg)}24%{transform:translate3d(0,-1px,4px) scale(1.1) rotate(3deg)}}
+@keyframes panda-tassel-shake{0%,30%,100%{transform:rotate(0)}8%{transform:rotate(-18deg)}16%{transform:rotate(14deg)}24%{transform:rotate(-8deg)}}
+@keyframes panda-eye-blink{0%,14%,28%,100%{opacity:1}18%,24%{opacity:0}}
+@keyframes panda-wink-blink{0%,14%,28%,100%{opacity:0}18%,24%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.brand-mark .panda-eye-open,.brand-mark .panda-wink{transition:none}.brand-mark:hover .panda-logo,.brand-mark:hover .panda-tassel,.brand-mark:hover .panda-eye-open--right,.brand-mark:hover .panda-wink--right{animation:none}}
+.brand-name{font-weight:800;font-size:19px;letter-spacing:-.5px}
+.brand-sub{font-size:10px;color:var(--muted);margin-top:2px;letter-spacing:.3px}
+.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:#aaa5bc;padding:0 12px 10px}
+.nav{display:grid;gap:5px}
+.nav-item{border:0;background:transparent;color:#77728e;display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;text-align:left;font-size:13px;font-weight:600;transition:.18s}
+.nav-icon{width:18px;height:18px;flex:none;color:var(--purple)}
+.nav-item:hover{background:#f7f5fd;color:var(--purple)}
+.nav-item.active{background:#f0edfc;color:var(--purple);font-weight:750}
+.main{min-width:0;padding:24px 30px 30px;max-width:1700px;width:100%;margin:0 auto}
+.topbar{height:44px;display:flex;align-items:center;justify-content:flex-end;gap:14px;margin-bottom:28px}
+.topbar-actions{display:flex;align-items:center;gap:14px}
+.user{display:flex;align-items:center;gap:9px}
+.user-menu{position:relative}
+.user-trigger{margin:-4px;padding:4px;border:0;border-radius:10px;background:transparent;color:inherit;text-align:left;transition:background .16s}
+.user-trigger:hover{background:#f7f5fd}
+.profile-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:30;min-width:150px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(42,29,91,.14)}
+.profile-menu[hidden]{display:none}
+.profile-menu button{width:100%;border:0;border-radius:7px;background:transparent;color:var(--ink);padding:9px 10px;text-align:left;font-size:12px;font-weight:650}
+.profile-menu button:hover{background:#f7f5fd;color:var(--purple)}
+.profile-menu button.menu-logout{color:#a44959}
+.profile-menu button.menu-logout:hover{background:#fff2f3;color:#b42338}
+.avatar{width:34px;height:34px;border-radius:50%;background:#e9e3fb;color:#6246c7;display:grid;place-items:center;font-weight:750;font-size:12px}
+.user-name{font-size:12px;font-weight:700}
+.user-role{font-size:10px;color:var(--muted);margin-top:2px}
+.theme-switch{width:68px;height:36px;flex:none;position:relative;display:flex;align-items:center;justify-content:space-between;padding:0 9px;border:1px solid #e7e1f5;border-radius:999px;background:linear-gradient(135deg,#fff8d9,#f0eaff);color:#7661b8;box-shadow:inset 0 1px 3px rgba(47,31,93,.08);transition:background .3s,border-color .3s;cursor:pointer;overflow:hidden}
+.theme-symbol{position:relative;z-index:1;font-size:15px;line-height:1;transition:opacity .25s,transform .3s}
+.sun-symbol{color:#d99b25}.moon-symbol{color:#c8c2e6}
+.theme-knob{position:absolute;z-index:2;left:3px;top:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 7px rgba(44,30,84,.2);transition:transform .32s cubic-bezier(.2,.8,.2,1),background .3s}
+.theme-switch[aria-checked="true"]{background:linear-gradient(135deg,#282442,#494067);border-color:#51496e}
+.theme-switch[aria-checked="true"] .theme-knob{transform:translateX(32px);background:#dcd5ff}
+.theme-switch[aria-checked="true"] .sun-symbol{opacity:.45}
+.theme-switch[aria-checked="true"] .moon-symbol{color:#fff}
+.theme-switch:focus-visible{outline:3px solid #a99af0;outline-offset:3px}
+.page-heading{margin-bottom:20px}
+.eyebrow{font-size:10px;letter-spacing:1.1px;text-transform:uppercase;color:var(--purple);font-weight:700;margin-bottom:8px}
+.page-heading h1{font-size:clamp(22px,2.4vw,30px);line-height:1.15;margin:0 0 7px;letter-spacing:-.7px}
+.page-heading p{font-size:12px;color:var(--muted);margin:0}
+.profile-banner{display:flex;align-items:center;gap:16px;padding:20px 22px;margin-bottom:18px;border-radius:14px;background:linear-gradient(105deg,#6246c7,#8068df);color:#fff;box-shadow:0 10px 24px #674dc522}
+.profile-avatar{width:58px;height:58px;flex:none;display:grid;place-items:center;overflow:hidden;border:1px solid #ffffff66;border-radius:18px;background:#ffffff20;font-size:24px;font-weight:800}
+.profile-photo{width:100%;height:100%;object-fit:cover}
+.profile-banner-copy{min-width:0}
+.profile-banner h2{font-size:18px;margin:0 0 4px;overflow-wrap:anywhere}
+.profile-banner p{font-size:11px;color:#e9e3ff;margin:0;overflow-wrap:anywhere}
+.profile-badge{margin-left:auto;align-self:flex-start;border:1px solid #ffffff55;border-radius:999px;padding:6px 9px;font-size:9px;font-weight:700;white-space:nowrap}
+.photo-actions{display:flex;flex-wrap:wrap;gap:7px}
+.photo-actions .form-feedback{flex-basis:100%;color:#fff}
+.photo-actions .form-feedback.error{color:#fff1b8}
+.photo-actions button{border:1px solid #ffffff66;border-radius:8px;background:#ffffff18;color:#fff;padding:7px 9px;font-size:10px;font-weight:700}
+.photo-actions button:hover{background:#ffffff30}
+.profile-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.security-panel{grid-column:1/-1}
+.panel{min-width:0;padding:19px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.panel h2{font-size:14px;margin:0 0 16px;font-weight:750}
+.profile-form{display:grid;gap:13px}
+.profile-field{display:grid;gap:6px}
+.profile-field label{font-size:11px;font-weight:700;color:#4a4468}
+.profile-field input{width:100%;min-width:0;height:40px;border:1px solid #e2ddf2;border-radius:9px;background:#fff;padding:0 11px;color:var(--ink);font:inherit;font-size:12px}
+.profile-field input:focus{outline:3px solid rgba(128,104,223,.2);border-color:var(--purple2)}
+.field-note{font-size:10px;line-height:1.5;color:var(--muted);margin:-4px 0 0}
+.form-actions{display:flex;align-items:center;gap:10px}
+.primary-button,.secondary-button{border:0;border-radius:8px;padding:9px 12px;font-size:11px;font-weight:700}
+.primary-button{background:var(--purple);color:#fff}
+.primary-button:hover{background:#5035b3}
+.secondary-button{border:1px solid var(--line);background:#fff;color:var(--muted)}
+.secondary-button:hover{background:#f7f5fd;color:var(--purple)}
+.form-feedback{min-height:15px;margin:0;font-size:10px;color:#237354}
+.form-feedback.error{color:#b42338}
+.connected-accounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.connected-account{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:#fbfaff;font-size:11px}
+.connected-account strong{font-weight:700}
+.connected-account span{color:var(--purple);font-size:10px;font-weight:700;white-space:nowrap}
+.connected-account:hover{border-color:#cfc4f2;background:#f7f5fd}
+.connected-accounts[hidden]{display:none}
+.security-details{display:grid;gap:0;margin-bottom:14px}
+.security-row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:10px 0;border-bottom:1px solid #f0eef6}
+.security-row:first-child{padding-top:0}
+.security-row:last-child{border-bottom:0}
+.security-label{font-size:11px;color:var(--muted)}
+.security-value{font-size:11px;font-weight:650;text-align:right;overflow-wrap:anywhere}
+.security-notice{margin:10px 0 0;padding:11px 12px;border:1px solid #e2ddf2;border-radius:9px;background:#f8f7fc;color:#5e5877;font-size:10px;line-height:1.5}
+.password-form[hidden]{display:none}
+.password-form{margin-top:8px}
+.avatar{overflow:hidden}
+.avatar-photo{width:100%;height:100%;object-fit:cover}
+.avatar-initial[hidden],.profile-photo[hidden],.avatar-photo[hidden]{display:none}
+button:focus-visible,a:focus-visible{outline:3px solid #b8aaf0;outline-offset:2px}
+body.dark{--ink:#eeeafc;--muted:#aaa4c2;--line:#3a3452;background:#191629;color:var(--ink)}
+body.dark .sidebar,body.dark .panel{background:#242039;border-color:#3a3452;color:var(--ink)}
+body.dark .nav-item{color:#b5afca}
+body.dark .nav-icon{color:#c2b3ff}
+body.dark .nav-item:hover,body.dark .nav-item.active{background:#352d54;color:#c2b3ff}
+body.dark .nav-label{color:#817a9b}
+body.dark .profile-menu button.menu-logout{color:#f08b95}
+body.dark .profile-menu button.menu-logout:hover{background:#492b3c;color:#ffabb2}
+body.dark .user-trigger:hover{background:#352d54}
+body.dark .profile-menu{background:#242039;border-color:#3a3452}
+body.dark .profile-menu button{color:var(--ink)}
+body.dark .profile-menu button:hover{background:#352d54;color:#c2b3ff}
+body.dark .user-role{color:var(--muted)}
+body.dark .avatar{background:#403663;color:#d6caff}
+body.dark .profile-field label{color:#d5cee9}
+body.dark .profile-field input{background:#2b2642;border-color:#40375e;color:var(--ink)}
+body.dark .connected-account{background:#2b2642;border-color:#40375e}
+body.dark .connected-account span{color:#c8baff}
+body.dark .connected-account:hover{background:#393052;border-color:#62558c}
+body.dark .secondary-button{background:#2b2642;border-color:#40375e;color:#c8baff}
+body.dark .secondary-button:hover{background:#393052}
+body.dark .security-row{border-color:#39334e}
+body.dark .security-notice{background:#1d1a30;border-color:#40375e;color:#d5cee9}
+body.dark button:focus-visible,body.dark a:focus-visible{outline-color:#a995ff}
+@media(prefers-reduced-motion:reduce){.theme-switch,.theme-symbol,.theme-knob{transition:none}}
+@media(max-width:1150px){.app{grid-template-columns:205px minmax(0,1fr)}.main{padding:20px}}
+@media(max-width:900px){
+  .app{grid-template-columns:72px minmax(0,1fr)}
+  .sidebar{padding:20px 9px}
+  .brand{justify-content:center;padding:0 0 28px}
+  .brand-name,.brand-sub,.nav-label,.nav-text{display:none}
+  .nav-item,.logout{justify-content:center;padding:12px 0}
+  .main{padding:18px}
+}
+@media(max-width:620px){
+  .main{padding:14px}
+  .user-meta{display:none}
+  .profile-grid{grid-template-columns:1fr}
+  .connected-accounts{grid-template-columns:1fr}
+  .profile-banner{padding:16px;gap:12px;flex-wrap:wrap}
+  .profile-banner-copy{flex:1}
+  .photo-actions{width:100%}
+  .profile-badge{font-size:8px;padding:5px 7px}
+  .panel{padding:15px}
+}
+</style>
+</head>
+<body>
+<div class="loading-screen" id="loadingScreen" aria-label="Checking sign-in">
+  <div class="loading-ring"></div>
+</div>
+<div class="page-transition-overlay" id="pageTransition" role="status" aria-label="Loading next page"><div class="page-transition-spinner" aria-hidden="true"></div></div>
+<div class="app" id="app" hidden>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><svg class="panda-logo" viewBox="0 0 48 48" focusable="false"><circle cx="13" cy="21" r="7.5" fill="#211b30"/><circle cx="35" cy="21" r="7.5" fill="#211b30"/><circle cx="13" cy="21" r="3.3" fill="#6a5364"/><circle cx="35" cy="21" r="3.3" fill="#6a5364"/><ellipse cx="24" cy="30" rx="16.5" ry="15" fill="#fffdf8" stroke="#e9e1d7" stroke-width=".7"/><ellipse cx="18" cy="27.5" rx="4.3" ry="5.4" transform="rotate(18 18 27.5)" fill="#30283b"/><ellipse cx="30" cy="27.5" rx="4.3" ry="5.4" transform="rotate(-18 30 27.5)" fill="#30283b"/><circle class="panda-eye-open" cx="18" cy="27.5" r="1.35" fill="#fff"/><circle class="panda-eye-open panda-eye-open--right" cx="30" cy="27.5" r="1.35" fill="#fff"/><path class="panda-wink panda-wink--right" d="M27.2 28.1q2.8 2.2 5.6 0" fill="none" stroke="#fffdf8" stroke-width="1.6" stroke-linecap="round"/><circle cx="15.2" cy="33.8" r="1.6" fill="#f3a5b4" opacity=".8"/><circle cx="32.8" cy="33.8" r="1.6" fill="#f3a5b4" opacity=".8"/><ellipse cx="24" cy="33" rx="2.4" ry="1.7" fill="#211b30"/><path d="M24 34.7c-1.5 2-3.3 2.2-4.8 1.1m4.8-1.1c1.5 2 3.3 2.2 4.8 1.1" fill="none" stroke="#211b30" stroke-width="1" stroke-linecap="round"/><path d="m8 14 16-8 16 8-16 7z" fill="#4a348d" stroke="#f3c65e" stroke-width=".8" stroke-linejoin="round"/><circle cx="24" cy="13.8" r=".9" fill="#f3c65e"/><path d="M14 17v3q10 6 20 0v-3" fill="#6048ad" stroke="#f3c65e" stroke-width=".8" stroke-linejoin="round"/><g class="panda-tassel"><path d="M39.5 14v8" fill="none" stroke="#f3c65e" stroke-width="1.5" stroke-linecap="round"/><circle cx="39.5" cy="23" r="1.6" fill="#f3c65e"/></g></svg></div>
+      <div><div class="brand-name">SkillAI</div><div class="brand-sub">LEARN · PRACTICE · GROW</div></div>
+    </div>
+    <div class="nav-label">Workspace</div>
+    <nav class="nav" aria-label="Main navigation">
+      <a class="nav-item" href="dashboard.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="nav-text">Dashboard</span></a>
+      <a class="nav-item" href="subtopics.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20"/><path d="M8 7h8M8 10h8"/></svg><span class="nav-text">My Learning</span></a>
+      <button class="nav-item" type="button" data-toast="Assessments are coming soon."><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8 12l2 2 5-5M8 17h8"/></svg><span class="nav-text">Assessments</span></button>
+      <a class="nav-item" href="ai-tutor.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span class="nav-text">AI Tutor</span></a>
+      <button class="nav-item" type="button" data-toast="Recommendations are coming soon."><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9z"/></svg><span class="nav-text">Recommendations</span></button>
+      <button class="nav-item" type="button" data-toast="Analytics are coming soon."><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h17"/><path d="M8 16v-4M13 16V8M18 16v-7"/></svg><span class="nav-text">Analytics</span></button>
+    </nav>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-actions">
+        <div class="user-menu" id="userMenu">
+          <button class="user user-trigger" id="userMenuToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="profileMenu" aria-label="Open account menu" title="Open account menu">
+            <div class="avatar">
+              <img class="avatar-photo" id="avatarPhoto" alt="" hidden>
+              <span class="avatar-initial" id="avatarInitial">S</span>
+            </div>
+            <div class="user-meta">
+              <div class="user-name" id="userName">Student</div>
+              <div class="user-role">Student</div>
+            </div>
+          </button>
+          <div class="profile-menu" id="profileMenu" hidden>
+            <button type="button" id="viewProfileBtn">View profile</button>
+            <button type="button" class="menu-logout" id="logoutBtn">Log out</button>
+          </div>
+        </div>
+        <button class="theme-switch" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="Switch to dark mode" title="Switch to dark mode">
+          <span class="theme-symbol sun-symbol" aria-hidden="true">☀</span>
+          <span class="theme-symbol moon-symbol" aria-hidden="true">☾</span>
+          <span class="theme-knob" aria-hidden="true"></span>
+        </button>
+      </div>
+    </header>
+    <section class="page-heading">
+      <div class="eyebrow">Account</div>
+      <h1>Your Profile</h1>
+      <p>View your account details and linked social profiles.</p>
+    </section>
+    <section class="profile-banner" aria-labelledby="profileName">
+      <div class="profile-avatar" aria-hidden="true">
+        <img class="profile-photo" id="profilePhoto" alt="" hidden>
+        <span id="profileInitial">S</span>
+      </div>
+      <div class="profile-banner-copy">
+        <h2 id="profileName">Student</h2>
+        <p id="profileEmail">student@skillai.demo</p>
+      </div>
+      <div class="photo-actions">
+        <input id="avatarInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+        <button type="button" id="chooseAvatarBtn">Change photo</button>
+        <button type="button" id="removeAvatarBtn">Remove photo</button>
+        <p class="form-feedback" id="avatarFeedback" role="status" aria-live="polite"></p>
+      </div>
+      <span class="profile-badge" id="accountStatus">Demo profile</span>
+    </section>
+    <div class="profile-grid">
+      <section class="panel" aria-labelledby="accountDetailsTitle">
+        <h2 id="accountDetailsTitle">Account details</h2>
+        <form class="profile-form" id="detailsForm" novalidate>
+          <div class="profile-field">
+            <label for="editFullName">Full name</label>
+            <input id="editFullName" type="text" maxlength="60" autocomplete="name" required>
+          </div>
+          <div class="profile-field">
+            <label for="editContactEmail">Contact email</label>
+            <input id="editContactEmail" type="email" maxlength="254" autocomplete="email" required>
+          </div>
+          <p class="field-note">Saved only in this browser. Changing this contact email does not change your sign-in email.</p>
+          <div class="security-row">
+            <span class="security-label">Role</span>
+            <span class="security-value">Student</span>
+          </div>
+          <div class="security-row">
+            <span class="security-label">Member since</span>
+            <span class="security-value" id="memberSince">Demo profile</span>
+          </div>
+          <div class="form-actions"><button class="primary-button" type="submit">Save personal details</button></div>
+          <p class="form-feedback" id="detailsFeedback" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+      <section class="panel" aria-labelledby="socialLinksTitle">
+        <h2 id="socialLinksTitle">Social &amp; GitHub accounts</h2>
+        <form class="profile-form" id="socialLinksForm" novalidate>
+          <p class="field-note">Add HTTPS links to your public profiles; leave a field blank to unlink it. Links are saved in this browser and do not authenticate with those services.</p>
+          <div class="profile-field">
+            <label for="githubUrl">GitHub</label>
+            <input id="githubUrl" type="url" maxlength="300" placeholder="https://github.com/username" autocomplete="url">
+          </div>
+          <div class="profile-field">
+            <label for="linkedinUrl">LinkedIn</label>
+            <input id="linkedinUrl" type="url" maxlength="300" placeholder="https://www.linkedin.com/in/username/" autocomplete="url">
+          </div>
+          <div class="profile-field">
+            <label for="instagramUrl">Instagram</label>
+            <input id="instagramUrl" type="url" maxlength="300" placeholder="https://www.instagram.com/username/" autocomplete="url">
+          </div>
+          <div class="profile-field">
+            <label for="xUrl">X (Twitter)</label>
+            <input id="xUrl" type="url" maxlength="300" placeholder="https://x.com/username" autocomplete="url">
+          </div>
+          <div class="form-actions"><button class="primary-button" type="submit">Save account links</button></div>
+          <p class="form-feedback" id="socialLinksFeedback" role="status" aria-live="polite"></p>
+        </form>
+        <p class="field-note" id="socialLinksEmpty">No accounts linked yet.</p>
+        <div class="connected-accounts" id="connectedAccounts" aria-label="Linked accounts" hidden></div>
+      </section>
+      <section class="panel security-panel" aria-labelledby="securityTitle">
+        <h2 id="securityTitle">Account &amp; security</h2>
+        <div class="security-details">
+          <div class="security-row"><span class="security-label">Sign-in email</span><span class="security-value" id="signInEmail">—</span></div>
+          <div class="security-row"><span class="security-label">Account status</span><span class="security-value" id="securityStatus">—</span></div>
+        </div>
+        <p class="security-notice" id="demoSecurityNotice">This demo account does not store passwords. Connect Supabase to enable password changes; profile edits and photos are saved only in this browser.</p>
+        <form class="profile-form password-form" id="passwordForm" hidden>
+          <div class="profile-field">
+            <label for="newPassword">New password</label>
+            <input id="newPassword" type="password" autocomplete="new-password" minlength="6" required>
+          </div>
+          <div class="profile-field">
+            <label for="confirmPassword">Confirm new password</label>
+            <input id="confirmPassword" type="password" autocomplete="new-password" minlength="6" required>
+          </div>
+          <div class="form-actions"><button class="primary-button" type="submit" id="passwordSubmit">Update password</button></div>
+          <p class="form-feedback" id="passwordFeedback" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const SUPABASE_URL = 'PASTE_YOUR_SUPABASE_URL_HERE';
+const SUPABASE_ANON_KEY = 'PASTE_YOUR_ANON_KEY_HERE';
+const SUPABASE_CONFIGURED =
+  !SUPABASE_URL.startsWith('PASTE_') && !SUPABASE_ANON_KEY.startsWith('PASTE_');
+let supabaseClient = null;
+async function getSupabaseClient() {
+  if (!SUPABASE_CONFIGURED) return null;
+  if (supabaseClient) return supabaseClient;
+  await window.skillaiSupabaseReady;
+  if (!window.supabase) return null;
+  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  return supabaseClient;
+}
+const $ = (id) => document.getElementById(id);
+
+const userMenu = $('userMenu');
+const userMenuToggle = $('userMenuToggle');
+const profileMenu = $('profileMenu');
+function closeUserMenu() {
+  userMenuToggle.setAttribute('aria-expanded', 'false');
+  profileMenu.hidden = true;
+}
+userMenuToggle.addEventListener('click', () => {
+  const isOpen = userMenuToggle.getAttribute('aria-expanded') === 'true';
+  userMenuToggle.setAttribute('aria-expanded', String(!isOpen));
+  profileMenu.hidden = isOpen;
+  if (!isOpen) $('viewProfileBtn').focus();
+});
+$('viewProfileBtn').addEventListener('click', () => {
+  profileMenu.hidden = true;
+  userMenuToggle.setAttribute('aria-expanded', 'false');
+});
+document.addEventListener('click', (event) => {
+  if (!userMenu.contains(event.target)) closeUserMenu();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && userMenuToggle.getAttribute('aria-expanded') === 'true') {
+    closeUserMenu();
+    userMenuToggle.focus();
+  }
+});
+
+const themeToggle = $('themeToggle');
+function setTheme(dark) {
+  document.body.classList.toggle('dark', dark);
+  themeToggle.setAttribute('aria-checked', String(dark));
+  themeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+  themeToggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+}
+let savedTheme = 'light';
+try { savedTheme = localStorage.getItem('skillai-theme') || 'light'; } catch (error) {}
+setTheme(savedTheme === 'dark');
+themeToggle.addEventListener('click', () => {
+  const dark = !document.body.classList.contains('dark');
+  setTheme(dark);
+  try { localStorage.setItem('skillai-theme', dark ? 'dark' : 'light'); } catch (error) {}
+});
+window.addEventListener('storage', (event) => {
+  if (event.key === 'skillai-theme') setTheme(event.newValue === 'dark');
+});
+
+const PROFILE_STORAGE_KEY = 'skillai-profile-data';
+const SOCIAL_PLATFORMS = [
+  { key: 'github', label: 'GitHub', inputId: 'githubUrl', hosts: ['github.com', 'www.github.com'] },
+  { key: 'linkedin', label: 'LinkedIn', inputId: 'linkedinUrl', hosts: ['linkedin.com', 'www.linkedin.com'] },
+  { key: 'instagram', label: 'Instagram', inputId: 'instagramUrl', hosts: ['instagram.com', 'www.instagram.com'] },
+  { key: 'x', label: 'X (Twitter)', inputId: 'xUrl', hosts: ['x.com', 'www.x.com', 'twitter.com', 'www.twitter.com'] },
+];
+let profileData = {
+  fullName: 'Student',
+  contactEmail: 'student@skillai.demo',
+  socialLinks: { github: '', linkedin: '', instagram: '', x: '' },
+  avatarDataUrl: '',
+};
+let signInEmail = 'student@skillai.demo';
+let memberSinceLabel = 'Demo profile';
+
+function normalizeSocialUrl(platform, value) {
+  const trimmed = value.trim();
+  if (!trimmed) return '';
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol !== 'https:' || !platform.hosts.includes(url.hostname.toLowerCase())
+      || url.username || url.password || url.pathname === '/') {
+      return null;
+    }
+    return url.href;
+  } catch (error) {
+    return null;
+  }
+}
+
+function renderConnectedAccounts(links) {
+  const container = $('connectedAccounts');
+  container.replaceChildren();
+  const connected = SOCIAL_PLATFORMS.filter((platform) => links[platform.key]);
+  $('socialLinksEmpty').hidden = connected.length > 0;
+  container.hidden = connected.length === 0;
+  connected.forEach((platform) => {
+    const link = document.createElement('a');
+    link.className = 'connected-account';
+    link.href = links[platform.key];
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.setAttribute('aria-label', 'Open ' + platform.label + ' profile in a new tab');
+
+    const label = document.createElement('strong');
+    label.textContent = platform.label;
+    const action = document.createElement('span');
+    action.textContent = 'View profile ↗';
+    link.append(label, action);
+    container.appendChild(link);
+  });
+}
+
+function showFeedback(id, message, isError) {
+  const feedback = $(id);
+  feedback.textContent = message;
+  feedback.classList.toggle('error', isError);
+}
+
+function readStoredProfile() {
+  try {
+    const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+    if (!raw) return {};
+    const stored = JSON.parse(raw);
+    if (!stored || typeof stored !== 'object' || Array.isArray(stored)) {
+      throw new Error('Saved profile data has an invalid format.');
+    }
+    return stored;
+  } catch (error) {
+    showFeedback('detailsFeedback', 'Could not load saved profile data from this browser.', true);
+    return {};
+  }
+}
+
+function applyProfileData() {
+  $('userName').textContent = profileData.fullName;
+  $('profileName').textContent = profileData.fullName;
+  $('profileEmail').textContent = profileData.contactEmail;
+  $('editFullName').value = profileData.fullName;
+  $('editContactEmail').value = profileData.contactEmail;
+  SOCIAL_PLATFORMS.forEach((platform) => {
+    $(platform.inputId).value = profileData.socialLinks[platform.key];
+  });
+  $('memberSince').textContent = memberSinceLabel;
+  $('signInEmail').textContent = signInEmail;
+  $('accountStatus').textContent = SUPABASE_CONFIGURED ? 'Signed-in account' : 'Demo profile';
+  $('securityStatus').textContent = SUPABASE_CONFIGURED ? 'Connected account' : 'Demo account';
+  renderConnectedAccounts(profileData.socialLinks);
+
+  const initial = profileData.fullName.charAt(0).toUpperCase() || 'S';
+  $('avatarInitial').textContent = initial;
+  $('profileInitial').textContent = initial;
+  [['avatarPhoto', 'avatarInitial'], ['profilePhoto', 'profileInitial']].forEach(([photoId, initialId]) => {
+    const photo = $(photoId);
+    const initialElement = $(initialId);
+    if (profileData.avatarDataUrl) {
+      photo.src = profileData.avatarDataUrl;
+      photo.hidden = false;
+      initialElement.hidden = true;
+    } else {
+      photo.removeAttribute('src');
+      photo.hidden = true;
+      initialElement.hidden = false;
+    }
+  });
+
+}
+
+function saveProfile(nextProfile, feedbackId, successMessage) {
+  try {
+    localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(nextProfile));
+    profileData = nextProfile;
+    applyProfileData();
+    showFeedback(feedbackId, successMessage, false);
+    return true;
+  } catch (error) {
+    showFeedback(feedbackId, 'Could not save your profile in this browser. Check available storage and try again.', true);
+    return false;
+  }
+}
+
+(async () => {
+  const client = await getSupabaseClient();
+  if (SUPABASE_CONFIGURED && !client) {
+    $('loadingScreen').setAttribute('role', 'alert');
+    $('loadingScreen').textContent = 'Could not load the sign-in service. Check your connection and reload.';
+    return;
+  }
+  const session = client ? (await client.auth.getSession()).data.session : null;
+  const demoEmail = client ? null : sessionStorage.getItem('skillai-demo-email');
+  if (!session && !demoEmail) {
+    window.location.replace('skillai-login.html');
+    return;
+  }
+
+  const user = session && session.user;
+  signInEmail = (user && user.email) || demoEmail || 'student@skillai.demo';
+  const accountName = (user && user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name))
+    || signInEmail.split('@')[0] || 'Student';
+  memberSinceLabel = user && user.created_at
+    ? new Date(user.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })
+    : 'Demo profile';
+  const stored = readStoredProfile();
+  const storedSocialLinks = stored.socialLinks && typeof stored.socialLinks === 'object' && !Array.isArray(stored.socialLinks)
+    ? stored.socialLinks : {};
+  const socialLinks = {};
+  SOCIAL_PLATFORMS.forEach((platform) => {
+    const storedUrl = typeof storedSocialLinks[platform.key] === 'string' ? storedSocialLinks[platform.key] : '';
+    socialLinks[platform.key] = normalizeSocialUrl(platform, storedUrl) || '';
+  });
+  profileData = {
+    fullName: typeof stored.fullName === 'string' && stored.fullName.trim() ? stored.fullName.trim() : accountName,
+    contactEmail: typeof stored.contactEmail === 'string' && stored.contactEmail.trim() ? stored.contactEmail.trim() : signInEmail,
+    socialLinks,
+    avatarDataUrl: typeof stored.avatarDataUrl === 'string'
+      && /^data:image\/(?:jpeg|png|webp);base64,/.test(stored.avatarDataUrl)
+      ? stored.avatarDataUrl : '',
+  };
+  $('passwordForm').hidden = !SUPABASE_CONFIGURED;
+  $('demoSecurityNotice').hidden = SUPABASE_CONFIGURED;
+  applyProfileData();
+  $('loadingScreen').remove();
+  $('app').hidden = false;
+})();
+
+$('detailsForm').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const fullName = $('editFullName').value.trim();
+  const contactEmail = $('editContactEmail').value.trim();
+  if (!fullName) {
+    showFeedback('detailsFeedback', 'Enter your name before saving.', true);
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) {
+    showFeedback('detailsFeedback', 'Enter a valid contact email address.', true);
+    return;
+  }
+  saveProfile({ ...profileData, fullName, contactEmail }, 'detailsFeedback', 'Personal details saved in this browser.');
+});
+
+$('socialLinksForm').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const socialLinks = {};
+  for (const platform of SOCIAL_PLATFORMS) {
+    const input = $(platform.inputId);
+    const normalized = normalizeSocialUrl(platform, input.value);
+    if (normalized === null) {
+      showFeedback('socialLinksFeedback', 'Enter a valid HTTPS ' + platform.label + ' profile URL.', true);
+      input.focus();
+      return;
+    }
+    socialLinks[platform.key] = normalized;
+  }
+  saveProfile({ ...profileData, socialLinks }, 'socialLinksFeedback', 'Account links saved in this browser.');
+});
+
+$('chooseAvatarBtn').addEventListener('click', () => $('avatarInput').click());
+$('avatarInput').addEventListener('change', (event) => {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    showFeedback('avatarFeedback', 'Choose a JPEG, PNG, or WebP image.', true);
+    event.target.value = '';
+    return;
+  }
+  if (file.size > 2 * 1024 * 1024) {
+    showFeedback('avatarFeedback', 'Choose an image smaller than 2 MB.', true);
+    event.target.value = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    if (typeof reader.result !== 'string' || !/^data:image\/(?:jpeg|png|webp);base64,/.test(reader.result)) {
+      showFeedback('avatarFeedback', 'The selected image could not be read.', true);
+      return;
+    }
+    saveProfile({ ...profileData, avatarDataUrl: reader.result }, 'avatarFeedback', 'Profile photo saved in this browser.');
+  };
+  reader.onerror = () => showFeedback('avatarFeedback', 'The selected image could not be read.', true);
+  reader.readAsDataURL(file);
+  event.target.value = '';
+});
+$('removeAvatarBtn').addEventListener('click', () => {
+  saveProfile({ ...profileData, avatarDataUrl: '' }, 'avatarFeedback', 'Profile photo removed.');
+});
+
+$('passwordForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const password = $('newPassword').value;
+  const confirmation = $('confirmPassword').value;
+  if (password.length < 6) {
+    showFeedback('passwordFeedback', 'Use at least 6 characters for your password.', true);
+    return;
+  }
+  if (password !== confirmation) {
+    showFeedback('passwordFeedback', 'The passwords do not match.', true);
+    return;
+  }
+  const submitButton = $('passwordSubmit');
+  submitButton.disabled = true;
+  submitButton.textContent = 'Updating...';
+  const client = await getSupabaseClient();
+  if (!client) {
+    showFeedback('passwordFeedback', 'Could not load the sign-in service. Check your connection and try again.', true);
+    submitButton.disabled = false;
+    submitButton.textContent = 'Update password';
+    return;
+  }
+  const { error } = await client.auth.updateUser({ password });
+  submitButton.disabled = false;
+  submitButton.textContent = 'Update password';
+  if (error) {
+    showFeedback('passwordFeedback', error.message, true);
+    return;
+  }
+  $('passwordForm').reset();
+  showFeedback('passwordFeedback', 'Password updated successfully.', false);
+});
+
+$('logoutBtn').addEventListener('click', async () => {
+  sessionStorage.removeItem('skillai-demo-email');
+  const client = await getSupabaseClient();
+  if (client) await client.auth.signOut();
+  navigateWithTransition('skillai-login.html');
+});
+
+document.querySelectorAll('[data-toast]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const toast = $('toast');
+    toast.textContent = button.getAttribute('data-toast');
+    toast.classList.add('show');
+    window.setTimeout(() => toast.classList.remove('show'), 2600);
+  });
+});
+</script>
+<script src="page-transitions.js"></script>
+</body>
+</html>

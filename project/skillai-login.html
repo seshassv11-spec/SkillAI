@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..900&family=Outfit:wght@400..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="page-transitions.css" rel="stylesheet">
+<title>SkillAI | Sign In</title>
+<!-- Supabase library from a CDN — no install or build step needed -->
+<script async id="supabaseSdk" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+window.skillaiSupabaseReady = new Promise((resolve) => {
+  const sdk = document.getElementById('supabaseSdk');
+  if (window.supabase || !sdk) { resolve(); return; }
+  let timeoutId;
+  const finish = () => { window.clearTimeout(timeoutId); resolve(); };
+  timeoutId = window.setTimeout(finish, 6000);
+  sdk.addEventListener('load', finish, { once: true });
+  sdk.addEventListener('error', finish, { once: true });
+});
+</script>
+<style>
+:root{
+  --ink:#21194b;--muted:#827d9c;--purple:#6246c7;--purple2:#8068df;
+  --pale:#f5f3fc;--line:#ece9f5;--green:#35b78a;
+  --shadow:0 8px 26px rgba(42,29,91,.055);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:"DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#f7f6fb}
+h1,h2,h3,.brand-name{font-family:"Outfit",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+.page{position:relative;isolation:isolate;min-height:100vh;display:flex;flex-direction:column}
+.page-effects{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.page-background{position:absolute;inset:-22px;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 78% 20%,rgba(128,104,223,.12),transparent 36%),radial-gradient(ellipse at 94% 80%,rgba(98,70,199,.1),transparent 34%),linear-gradient(135deg,#f7f6fb,#f2effa 55%,#f7f6fb);transform:translate3d(var(--page-background-x,0px),var(--page-background-y,0px),0) scale(1.05);transition:transform .24s cubic-bezier(.2,.8,.2,1)}
+.page-glow{position:absolute;left:var(--page-pointer-x,50%);top:var(--page-pointer-y,50%);width:480px;height:480px;transform:translate(-50%,-50%);border-radius:50%;opacity:0;background:radial-gradient(circle,rgba(128,104,223,.14),rgba(128,104,223,.06) 34%,transparent 72%);transition:left .14s ease-out,top .14s ease-out,opacity .2s}
+.page.is-hovering .page-glow{opacity:1}
+@media(min-width:1024px){.page{flex-direction:row}}
+
+/* ---------- Brand panel ---------- */
+.brand-panel{position:relative;z-index:1;overflow:hidden;background:radial-gradient(ellipse at 80% 18%,rgba(190,173,255,.26),transparent 38%),radial-gradient(ellipse at 10% 88%,rgba(38,23,112,.3),transparent 48%),linear-gradient(120deg,#6246c7,#6e51d1 55%,#5035b3);color:#fff;padding:48px 32px;display:flex;flex-direction:column;justify-content:space-between}
+.brand-background{position:absolute;inset:-22px;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 80% 18%,rgba(190,173,255,.26),transparent 38%),radial-gradient(ellipse at 10% 88%,rgba(38,23,112,.3),transparent 48%),linear-gradient(120deg,#6246c7,#6e51d1 55%,#5035b3);transform:translate3d(var(--background-x,0px),var(--background-y,0px),0) scale(1.06);transition:transform .24s cubic-bezier(.2,.8,.2,1),filter .3s}
+.brand-panel.is-hovering .brand-background{filter:saturate(1.1)}
+.bubble-field{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.brand-bubble{position:absolute;left:var(--bubble-left);top:var(--bubble-top);width:var(--bubble-size);height:var(--bubble-size);border:1px solid rgba(255,255,255,.24);border-radius:50%;background:radial-gradient(circle at 30% 26%,rgba(255,255,255,.2),rgba(255,255,255,.045) 48%,rgba(178,159,255,.035) 70%,transparent 73%);box-shadow:inset -3px -4px 8px rgba(28,14,89,.08),0 0 16px rgba(255,255,255,.07);opacity:var(--bubble-opacity);translate:var(--scatter-x,0px) var(--scatter-y,0px);transition:translate .12s cubic-bezier(.16,1,.3,1);animation:bubble-float var(--bubble-duration) ease-in-out var(--bubble-delay) infinite}
+.brand-bubble:after{content:"";position:absolute;left:23%;top:17%;width:17%;height:17%;border-radius:50%;background:rgba(255,255,255,.65);filter:blur(.4px)}
+@keyframes bubble-float{0%,100%{transform:translate3d(0,0,0) scale(.96)}25%{transform:translate3d(var(--bubble-drift-x1),var(--bubble-drift-y1),0) scale(1.04)}50%{transform:translate3d(var(--bubble-drift-x2),var(--bubble-drift-y2),0) scale(.98)}75%{transform:translate3d(var(--bubble-drift-x3),var(--bubble-drift-y3),0) scale(1.05)}}
+.hover-effects{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none}
+.hover-glow{position:absolute;left:var(--pointer-x,50%);top:var(--pointer-y,50%);width:440px;height:440px;transform:translate(-50%,-50%);border-radius:50%;opacity:0;background:radial-gradient(circle,rgba(255,255,255,.15),rgba(227,220,255,.06) 35%,transparent 72%);transition:left .14s ease-out,top .14s ease-out,opacity .2s}
+.brand-panel.is-hovering .hover-glow{opacity:1}
+@media(min-width:1024px){.brand-panel{width:46%;padding:48px 56px}}
+@media(min-width:1280px){.brand-panel{width:42%}}
+.brand-panel:before,.brand-panel:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.brand-panel:before{width:320px;height:320px;right:-96px;top:-96px;border:1px solid rgba(255,255,255,.15);box-shadow:0 0 0 30px rgba(255,255,255,.04),0 0 0 60px rgba(255,255,255,.03)}
+.brand-panel:after{width:224px;height:224px;left:-64px;bottom:40px;border:1px solid rgba(255,255,255,.1)}
+.brand-row{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.brand-mark{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.15);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);display:grid;place-items:center;font-weight:800;font-size:20px;overflow:visible;position:relative;perspective:120px;transform-style:preserve-3d;z-index:0}
+.brand-mark:hover{z-index:4}
+.brand-mark .panda-logo{width:100%;height:100%;display:block;overflow:visible;transform-origin:50% 72%;filter:drop-shadow(0 1px 1px rgba(20,15,40,.16))}
+.brand-mark:hover .panda-logo{animation:panda-pop 2.1s cubic-bezier(.36,.07,.19,.97) infinite;filter:drop-shadow(0 5px 3px rgba(20,15,40,.32))}
+.brand-mark .panda-eye-open,.brand-mark .panda-wink{transition:opacity .12s ease}
+.brand-mark .panda-wink{opacity:0}
+.brand-mark:hover .panda-eye-open--right{animation:panda-eye-blink 2.1s ease-in-out infinite}
+.brand-mark:hover .panda-wink--right{animation:panda-wink-blink 2.1s ease-in-out infinite}
+.brand-mark .panda-tassel{transform-box:fill-box;transform-origin:50% 0}
+.brand-mark:hover .panda-tassel{animation:panda-tassel-shake 2.1s ease-in-out infinite}
+@keyframes panda-pop{0%,30%,100%{transform:translate3d(0,0,0) scale(1) rotate(0)}8%{transform:translate3d(0,-2px,5px) scale(1.13) rotate(-4deg)}16%{transform:translate3d(0,-3px,8px) scale(1.17) rotate(1deg)}24%{transform:translate3d(0,-1px,4px) scale(1.1) rotate(3deg)}}
+@keyframes panda-tassel-shake{0%,30%,100%{transform:rotate(0)}8%{transform:rotate(-18deg)}16%{transform:rotate(14deg)}24%{transform:rotate(-8deg)}}
+@keyframes panda-eye-blink{0%,14%,28%,100%{opacity:1}18%,24%{opacity:0}}
+@keyframes panda-wink-blink{0%,14%,28%,100%{opacity:0}18%,24%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.brand-mark .panda-eye-open,.brand-mark .panda-wink{transition:none}.brand-mark:hover .panda-logo,.brand-mark:hover .panda-tassel,.brand-mark:hover .panda-eye-open--right,.brand-mark:hover .panda-wink--right{animation:none}}
+.brand-name{font-weight:800;font-size:20px;letter-spacing:-.5px;line-height:1}
+.brand-sub{font-size:10px;font-weight:600;letter-spacing:.25em;color:#d3c8ff;margin-top:4px}
+.brand-copy{position:relative;z-index:1;max-width:440px;margin:48px 0}
+@media(min-width:1024px){.brand-copy{margin:0}}
+.brand-copy h1{font-size:clamp(26px,3vw,36px);font-weight:800;line-height:1.15;letter-spacing:-.7px;margin:0 0 16px}
+.brand-copy p.lead{font-size:14px;line-height:1.6;color:rgba(237,233,255,.9);margin:0}
+.feature-list{list-style:none;margin:36px 0 0;padding:0;display:grid;gap:20px}
+.feature-list li{display:flex;gap:16px;align-items:flex-start}
+.feature-icon{width:40px;height:40px;flex:none;border-radius:12px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);display:grid;place-items:center;color:#e3dcff}
+.ui-icon{width:20px;height:20px;display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.feature-icon .ui-icon{width:22px;height:22px}
+.feature-list strong{display:block;font-size:14px}
+.feature-list li>div>span{display:block;font-size:12px;line-height:1.5;color:rgba(237,233,255,.8);margin-top:2px}
+.trust{position:relative;z-index:1;font-size:12px;color:rgba(216,207,255,.7)}
+
+/* ---------- Form panel ---------- */
+.form-panel{position:relative;z-index:1;flex:1;display:flex;align-items:center;justify-content:center;padding:48px 24px}
+.theme-switch{position:absolute;top:22px;right:24px;width:64px;height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 8px;border:1px solid #e7e1f5;border-radius:999px;background:linear-gradient(135deg,#fff8d9,#f0eaff);color:#7661b8;box-shadow:inset 0 1px 3px rgba(47,31,93,.08);transition:background .3s,border-color .3s;cursor:pointer;overflow:hidden}
+.theme-symbol{position:relative;z-index:1;font-size:14px;line-height:1;transition:opacity .25s,transform .3s}
+.sun-symbol{color:#d99b25}.moon-symbol{color:#c8c2e6}
+.theme-knob{position:absolute;z-index:2;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 7px rgba(44,30,84,.2);transition:transform .32s cubic-bezier(.2,.8,.2,1),background .3s}
+.theme-switch[aria-checked="true"]{background:linear-gradient(135deg,#282442,#494067);border-color:#51496e}
+.theme-switch[aria-checked="true"] .theme-knob{transform:translateX(30px);background:#dcd5ff}
+.theme-switch[aria-checked="true"] .sun-symbol{opacity:.45}
+.theme-switch[aria-checked="true"] .moon-symbol{color:#fff}
+.theme-switch:focus-visible{outline:3px solid #a99af0;outline-offset:3px}
+@media(max-width:1023px){.form-panel{padding-top:88px}}
+.form-wrap{width:100%;max-width:420px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:32px 28px}
+@media(min-width:640px){.card{padding:36px}}
+.card-head h2{font-size:24px;font-weight:800;letter-spacing:-.5px;margin:0}
+.card-head p{font-size:14px;color:var(--muted);margin:8px 0 0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--pale);border-radius:12px;padding:4px;margin:28px 0 24px}
+.tab{border:0;background:transparent;border-radius:9px;padding:10px;font-size:14px;font-weight:700;color:#77728e;transition:.2s}
+.tab.active{background:#fff;color:var(--purple);box-shadow:0 1px 3px rgba(42,29,91,.08)}
+.field{margin-bottom:20px}
+.field label{display:block;font-size:12px;font-weight:700;color:#4a4468;margin-bottom:6px}
+.field .hint{float:right;font-size:10px;font-weight:600;color:var(--muted)}
+.input-wrap{position:relative}
+.input-wrap .icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--purple2);display:grid;place-items:center}
+.input-wrap .icon .ui-icon{width:18px;height:18px}
+.input{width:100%;height:48px;border:1px solid #e2ddf2;border-radius:12px;background:#fff;padding:0 44px 0 44px;font-size:14px;color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s}
+.input::placeholder{color:#a39eb3}
+.input:focus{border-color:var(--purple2);box-shadow:0 0 0 4px rgba(128,104,223,.15)}
+.input.invalid{border-color:#f3aab3}
+.eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--purple2);padding:6px;border-radius:6px;display:grid;place-items:center}
+.eye:hover{color:var(--purple)}
+.eye .ui-icon{width:19px;height:19px}
+.eye svg[hidden]{display:none}
+.row-between{display:flex;justify-content:flex-end;margin:-6px 0 16px}
+.link-btn{border:0;background:transparent;padding:4px;font-size:12px;font-weight:700;color:var(--purple)}
+.link-btn:hover{color:#4c35a3}
+.btn-primary{width:100%;height:48px;border:0;border-radius:12px;background:linear-gradient(90deg,var(--purple),var(--purple2));color:#fff;font-size:14px;font-weight:700;box-shadow:0 8px 18px rgba(101,74,195,.2);display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s}
+.btn-primary:hover:not(:disabled){box-shadow:0 12px 24px rgba(101,74,195,.27);filter:brightness(1.05)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.btn-ghost{width:100%;height:48px;border:1px solid #e2ddf2;border-radius:12px;background:#fff;color:#4a4468;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s}
+.btn-ghost:hover{border-color:#d8cff8;color:var(--purple);background:#f8f7fc}
+.divider{display:flex;align-items:center;gap:12px;margin:24px 0}
+.divider:before,.divider:after{content:"";flex:1;height:1px;background:var(--line)}
+.divider span{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#aaa5bc}
+.social-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn-social{height:44px;border:1px solid #e2ddf2;border-radius:12px;background:#fff;color:#4a4468;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;transition:.2s}
+.btn-social .github-icon{fill:#24292f}
+.btn-social:hover:not(:disabled){border-color:#d8cff8;background:#f8f7fc}
+.btn-social:disabled{opacity:.5;cursor:not-allowed}
+.swap{margin-top:24px;text-align:center;font-size:14px;color:var(--muted)}
+.swap .link-btn{font-size:14px}
+.notice{border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.5;margin-bottom:20px;display:flex;gap:10px;align-items:flex-start}
+.notice.error{border:1px solid #f5c6cd;background:#fef1f2;color:#9f2436}
+.notice.success{border:1px solid #b3e4d2;background:#eefaf5;color:#166a4e}
+.info-box{border:1px solid #e2ddf2;background:#f8f7fc;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.55;color:#5e5877;margin-bottom:20px}
+.back-link{display:inline-flex;align-items:center;gap:6px;margin-bottom:16px}
+.badge-icon{width:44px;height:44px;border-radius:12px;background:var(--pale);color:var(--purple);display:grid;place-items:center;margin-bottom:16px}
+.badge-icon .ui-icon{width:22px;height:22px}
+.spinner{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+.spinner.dark{border-color:#d9d2f2;border-top-color:var(--purple)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.security-note{margin-top:24px;text-align:center;font-size:11px;color:var(--muted)}
+.security-note .ui-icon{width:14px;height:14px;display:inline-block;vertical-align:-2px;margin-right:4px;color:var(--purple2)}
+.footer-tag .ui-icon{width:14px;height:14px;display:inline-block;vertical-align:-2px;margin-right:3px;color:var(--purple2)}
+.back-link .ui-icon{width:15px;height:15px}
+.btn-primary .ui-icon{width:16px;height:16px}
+body.dark{--ink:#eeeafc;--muted:#aaa4c2;--pale:#2b2642;--line:#3a3452;background:#191629;color:var(--ink)}
+body.dark .page-background{background:radial-gradient(ellipse at 78% 20%,rgba(128,104,223,.16),transparent 36%),radial-gradient(ellipse at 94% 80%,rgba(98,70,199,.13),transparent 34%),linear-gradient(135deg,#191629,#211d35 55%,#191629)}
+body.dark .page-glow{background:radial-gradient(circle,rgba(194,179,255,.13),rgba(128,104,223,.06) 34%,transparent 72%)}
+body.dark .form-panel{background:transparent;color:var(--ink)}
+body.dark .card{background:#242039;border-color:#3a3452;color:var(--ink)}
+body.dark .card-head p,body.dark .swap,body.dark .security-note{color:var(--muted)}
+body.dark .tabs{background:#1d1a30}
+body.dark .tab{color:#b5afca}
+body.dark .tab.active{background:#352d54;color:#d0c4ff}
+body.dark .field label{color:#d5cee9}
+body.dark .input{background:#2b2642;border-color:#40375e;color:var(--ink)}
+body.dark .input::placeholder{color:#8e87a9}
+body.dark .input-wrap .icon,body.dark .eye{color:#c2b3ff}
+body.dark .eye:hover,body.dark .link-btn{color:#c2b3ff}
+body.dark .link-btn:hover{color:#e0d8ff}
+body.dark .btn-ghost,body.dark .btn-social{background:#2b2642;border-color:#40375e;color:#ded8f1}
+body.dark .btn-ghost:hover,body.dark .btn-social:hover:not(:disabled){background:#393052;border-color:#62558c;color:#eeeafc}
+body.dark .btn-social .github-icon{fill:#fff}
+body.dark .divider span{color:#aaa4c2}
+body.dark .notice.error{border-color:#6b3645;background:#35212e;color:#ffb6bf}
+body.dark .notice.success{border-color:#2f6655;background:#1f382f;color:#a6e5c9}
+body.dark .info-box{border-color:#40375e;background:#1d1a30;color:#d5cee9}
+body.dark .badge-icon{background:#352d54;color:#c2b3ff}
+body.dark .footer-tag{color:#aaa4c2}
+@media(prefers-reduced-motion:reduce){.page-background,.page-glow,.brand-background,.hover-glow,.theme-switch,.theme-symbol,.theme-knob,.brand-bubble{transition:none}.brand-bubble{animation:none}}
+.hidden{display:none !important}
+.footer-tag{margin-top:40px;text-align:center;font-size:11px;color:#aaa5bc}
+button:focus-visible,input:focus-visible{outline:3px solid #b8aaf0;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="page-transition-overlay" id="pageTransition" role="status" aria-label="Loading next page"><div class="page-transition-spinner" aria-hidden="true"></div></div>
+<div class="page">
+  <div class="page-effects" aria-hidden="true">
+    <div class="page-background"></div>
+    <div class="page-glow"></div>
+  </div>
+
+  <!-- ===================== Brand panel ===================== -->
+  <aside class="brand-panel">
+    <div class="brand-background" aria-hidden="true"></div>
+    <div class="bubble-field" aria-hidden="true"></div>
+    <div class="brand-row">
+      <div class="brand-mark" aria-hidden="true"><svg class="panda-logo" viewBox="0 0 48 48" focusable="false"><circle cx="13" cy="21" r="7.5" fill="#211b30"/><circle cx="35" cy="21" r="7.5" fill="#211b30"/><circle cx="13" cy="21" r="3.3" fill="#6a5364"/><circle cx="35" cy="21" r="3.3" fill="#6a5364"/><ellipse cx="24" cy="30" rx="16.5" ry="15" fill="#fffdf8" stroke="#e9e1d7" stroke-width=".7"/><ellipse cx="18" cy="27.5" rx="4.3" ry="5.4" transform="rotate(18 18 27.5)" fill="#30283b"/><ellipse cx="30" cy="27.5" rx="4.3" ry="5.4" transform="rotate(-18 30 27.5)" fill="#30283b"/><circle class="panda-eye-open" cx="18" cy="27.5" r="1.35" fill="#fff"/><circle class="panda-eye-open panda-eye-open--right" cx="30" cy="27.5" r="1.35" fill="#fff"/><path class="panda-wink panda-wink--right" d="M27.2 28.1q2.8 2.2 5.6 0" fill="none" stroke="#fffdf8" stroke-width="1.6" stroke-linecap="round"/><circle cx="15.2" cy="33.8" r="1.6" fill="#f3a5b4" opacity=".8"/><circle cx="32.8" cy="33.8" r="1.6" fill="#f3a5b4" opacity=".8"/><ellipse cx="24" cy="33" rx="2.4" ry="1.7" fill="#211b30"/><path d="M24 34.7c-1.5 2-3.3 2.2-4.8 1.1m4.8-1.1c1.5 2 3.3 2.2 4.8 1.1" fill="none" stroke="#211b30" stroke-width="1" stroke-linecap="round"/><path d="m8 14 16-8 16 8-16 7z" fill="#4a348d" stroke="#f3c65e" stroke-width=".8" stroke-linejoin="round"/><circle cx="24" cy="13.8" r=".9" fill="#f3c65e"/><path d="M14 17v3q10 6 20 0v-3" fill="#6048ad" stroke="#f3c65e" stroke-width=".8" stroke-linejoin="round"/><g class="panda-tassel"><path d="M39.5 14v8" fill="none" stroke="#f3c65e" stroke-width="1.5" stroke-linecap="round"/><circle cx="39.5" cy="23" r="1.6" fill="#f3c65e"/></g></svg></div>
+      <div>
+        <div class="brand-name">SkillAI</div>
+        <div class="brand-sub">LEARN · PRACTICE · GROW</div>
+      </div>
+    </div>
+
+    <div class="brand-copy">
+      <h1>Your personal AI-powered learning space.</h1>
+      <p class="lead">Master new subjects with an AI tutor at your side, personalized course recommendations, and progress tracking that keeps you motivated.</p>
+      <ul class="feature-list">
+        <li><span class="feature-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span><div><strong>AI Tutor, always on</strong><span>Ask any doubt and get a clear, step-by-step explanation instantly.</span></div></li>
+        <li><span class="feature-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 5-6"/><path d="M16 7h3v3"/></svg></span><div><strong>Progress that follows you</strong><span>Track every subject with live progress rings and weekly analytics.</span></div></li>
+        <li><span class="feature-icon"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20"/><path d="M8 7h8M8 10h8"/></svg></span><div><strong>Courses picked for you</strong><span>Smart recommendations focus your time on what to learn next.</span></div></li>
+      </ul>
+    </div>
+
+    <p class="trust">Trusted by thousands of learners worldwide.</p>
+    <div class="hover-effects" aria-hidden="true"><div class="hover-glow"></div></div>
+  </aside>
+
+  <!-- ===================== Form panel ===================== -->
+  <main class="form-panel">
+    <button class="theme-switch" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="Switch to dark mode" title="Switch to dark mode">
+      <span class="theme-symbol sun-symbol" aria-hidden="true">☀</span>
+      <span class="theme-symbol moon-symbol" aria-hidden="true">☾</span>
+      <span class="theme-knob" aria-hidden="true"></span>
+    </button>
+    <div class="form-wrap">
+
+      <!-- ---------- Sign in / Sign up ---------- -->
+      <div id="viewAuth" class="card">
+        <div class="card-head">
+          <h2 id="authTitle">Welcome back</h2>
+          <p id="authSub">Sign in to continue your learning journey.</p>
+        </div>
+
+        <div class="tabs" role="tablist">
+          <button class="tab active" id="tabSignin" role="tab" aria-selected="true">Sign In</button>
+          <button class="tab" id="tabSignup" role="tab" aria-selected="false">Sign Up</button>
+        </div>
+
+        <div id="authAlert"></div>
+
+        <form id="authForm" novalidate>
+          <div class="field">
+            <label for="email">Email address</label>
+            <div class="input-wrap">
+              <span class="icon" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span>
+              <input class="input" id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="password">Password <span class="hint" id="pwHint"></span></label>
+            <div class="input-wrap">
+              <span class="icon" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span>
+              <input class="input" id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required minlength="6">
+              <button class="eye" type="button" id="togglePw" aria-label="Show password"><svg class="ui-icon" data-eye-show viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg><svg class="ui-icon" data-eye-hide viewBox="0 0 24 24" aria-hidden="true" hidden><path d="m3 3 18 18"/><path d="M10.6 5.2A10.7 10.7 0 0 1 12 5c6.1 0 9.5 7 9.5 7a15.5 15.5 0 0 1-3.1 3.8M6.2 6.3A16 16 0 0 0 2.5 12s3.4 7 9.5 7c1.6 0 3-.4 4.2-1.1"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/></svg></button>
+            </div>
+          </div>
+
+          <div class="row-between" id="forgotRow">
+            <button class="link-btn" type="button" id="forgotBtn">Forgot password?</button>
+          </div>
+
+          <button class="btn-primary" type="submit" id="authSubmit">Sign In <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </form>
+
+        <div class="divider"><span>or continue with</span></div>
+
+        <div class="social-grid">
+          <button class="btn-social" id="googleBtn" type="button">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3h3.86c2.26-2.09 3.56-5.17 3.56-8.87Z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09A11.99 11.99 0 0 0 12 24Z"/>
+              <path fill="#FBBC05" d="M5.27 14.29A7.2 7.2 0 0 1 4.9 12c0-.8.14-1.57.37-2.29V6.62H1.29a12 12 0 0 0 0 10.76l3.98-3.09Z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.69 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75Z"/>
+            </svg>
+            Google
+          </button>
+          <button class="btn-social" id="githubBtn" type="button">
+            <svg class="github-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.75 2.69 1.25 3.34.95.1-.74.4-1.25.72-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.66.41.36.77 1.05.77 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+            </svg>
+            GitHub
+          </button>
+        </div>
+
+        <p class="swap" id="swapLine">New to SkillAI? <button class="link-btn" type="button" id="swapBtn">Create an account</button></p>
+        <p class="security-note"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>Your credentials are encrypted and never shared.</p>
+      </div>
+
+      <!-- ---------- Forgot password (request link) ---------- -->
+      <div id="viewForgot" class="card hidden">
+        <button class="link-btn back-link" type="button" id="backFromForgot"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Back to sign in</button>
+        <div class="badge-icon" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9 2 2-2 2 1.5 1.5-2 2L18 9l-5 5"/></svg></div>
+        <div class="card-head">
+          <h2>Reset your password</h2>
+          <p>Enter your account email and we will send you a reset link.</p>
+        </div>
+        <div id="forgotAlert" style="margin-top:20px"></div>
+        <form id="forgotForm" novalidate style="margin-top:20px">
+          <div class="field">
+            <label for="forgotEmail">Email address</label>
+            <div class="input-wrap">
+              <span class="icon" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span>
+              <input class="input" id="forgotEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+            </div>
+          </div>
+          <button class="btn-primary" type="submit" id="forgotSubmit">Send reset link</button>
+        </form>
+      </div>
+
+      <!-- ---------- Check your inbox ---------- -->
+      <div id="viewSent" class="card hidden">
+        <div class="badge-icon" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="m4 7 8 6 8-6"/></svg></div>
+        <div class="card-head">
+          <h2>Check your inbox</h2>
+          <p>We have sent a password reset link to your email.</p>
+        </div>
+        <div class="info-box" style="margin-top:20px">
+          Open the email and click the reset link to choose a new password. It may take a minute to arrive &mdash; check your spam folder too.
+        </div>
+        <button class="link-btn" type="button" id="resendBtn">Didn't get it? Resend</button>
+        <div style="height:20px"></div>
+        <button class="btn-ghost" type="button" id="backFromSent"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Back to sign in</button>
+      </div>
+
+      <!-- ---------- Set new password ---------- -->
+      <div id="viewReset" class="card hidden">
+        <div class="card-head">
+          <h2>Set a new password</h2>
+          <p>Choose a new password for your account.</p>
+        </div>
+        <div id="resetAlert" style="margin-top:20px"></div>
+        <form id="resetForm" novalidate style="margin-top:20px">
+          <div class="field">
+            <label for="newPassword">New password <span class="hint">Minimum 6 characters</span></label>
+            <div class="input-wrap">
+              <span class="icon" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span>
+              <input class="input" id="newPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters" required minlength="6">
+              <button class="eye" type="button" id="toggleNewPw" aria-label="Show password"><svg class="ui-icon" data-eye-show viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg><svg class="ui-icon" data-eye-hide viewBox="0 0 24 24" aria-hidden="true" hidden><path d="m3 3 18 18"/><path d="M10.6 5.2A10.7 10.7 0 0 1 12 5c6.1 0 9.5 7 9.5 7a15.5 15.5 0 0 1-3.1 3.8M6.2 6.3A16 16 0 0 0 2.5 12s3.4 7 9.5 7c1.6 0 3-.4 4.2-1.1"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/></svg></button>
+            </div>
+          </div>
+          <button class="btn-primary" type="submit" id="resetSubmit">Update password</button>
+        </form>
+      </div>
+
+      <!-- ---------- Password updated ---------- -->
+      <div id="viewDone" class="card hidden">
+        <div class="badge-icon" style="background:#eefaf5;color:#166a4e" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg></div>
+        <div class="card-head">
+          <h2>Password updated</h2>
+          <p>Your new password is ready to use.</p>
+        </div>
+        <div style="height:24px"></div>
+        <button class="btn-primary" type="button" id="doneBtn">Continue to sign in</button>
+      </div>
+
+      <p class="footer-tag"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>SkillAI &mdash; Learn smarter, not harder.</p>
+    </div>
+  </main>
+</div>
+
+<script>
+/* =====================================================================
+   SETUP — paste your own values here (Supabase Dashboard → Settings → API)
+   ===================================================================== */
+const SUPABASE_URL = 'PASTE_YOUR_SUPABASE_URL_HERE';      // e.g. https://abcd1234.supabase.co
+const SUPABASE_ANON_KEY = 'PASTE_YOUR_ANON_KEY_HERE';     // the public "anon" key
+
+const SUPABASE_CONFIGURED =
+  !SUPABASE_URL.startsWith('PASTE_') && !SUPABASE_ANON_KEY.startsWith('PASTE_');
+let supabaseClient = null;
+async function getSupabaseClient() {
+  if (!SUPABASE_CONFIGURED) return null;
+  if (supabaseClient) return supabaseClient;
+  await window.skillaiSupabaseReady;
+  if (!window.supabase) return null;
+  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  return supabaseClient;
+}
+
+/* ===================== helpers ===================== */
+const $ = (id) => document.getElementById(id);
+
+const themeToggle = $('themeToggle');
+function setTheme(dark) {
+  document.body.classList.toggle('dark', dark);
+  themeToggle.setAttribute('aria-checked', String(dark));
+  themeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+  themeToggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+}
+let savedTheme = 'light';
+try { savedTheme = localStorage.getItem('skillai-theme') || 'light'; } catch (error) {}
+setTheme(savedTheme === 'dark');
+themeToggle.addEventListener('click', () => {
+  const dark = !document.body.classList.contains('dark');
+  setTheme(dark);
+  try { localStorage.setItem('skillai-theme', dark ? 'dark' : 'light'); } catch (error) {}
+});
+window.addEventListener('storage', (event) => {
+  if (event.key === 'skillai-theme') setTheme(event.newValue === 'dark');
+});
+
+function showAlert(container, type, message) {
+  $(container).innerHTML =
+    '<div class="notice ' + (type === 'error' ? 'error' : 'success') + '">' + message + '</div>';
+}
+function clearAlert(container) { $(container).innerHTML = ''; }
+
+function setLoading(btn, label, busy, darkSpinner) {
+  if (busy) {
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner' + (darkSpinner ? ' dark' : '') + '"></span>&nbsp; ' + label;
+  } else {
+    btn.disabled = false;
+    btn.innerHTML = btn.dataset.label;
+  }
+}
+// remember each button's original label once
+document.querySelectorAll('.btn-primary, .btn-social').forEach(b => b.dataset.label = b.innerHTML);
+
+function friendlyError(message) {
+  if (message.includes('Invalid login credentials')) return 'Incorrect email or password. Please try again.';
+  if (message.includes('already registered')) return 'An account with this email already exists. Try signing in instead.';
+  if (message.includes('Password should be at least')) return 'Your password must be at least 6 characters long.';
+  if (message.includes('valid email')) return 'Please enter a valid email address.';
+  if (message.includes('rate limit') || message.includes('Too many') || message.includes('60 seconds')) return 'Too many attempts. Please wait a minute and try again.';
+  if (message.includes('provider is not enabled')) return 'This sign-in method is not enabled yet. Please use email and password.';
+  return message;
+}
+
+const VIEWS = ['viewAuth', 'viewForgot', 'viewSent', 'viewReset', 'viewDone'];
+function showView(id) {
+  VIEWS.forEach(v => $(v).classList.toggle('hidden', v !== id));
+  window.scrollTo(0, 0);
+}
+
+const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+
+const brandPanel = document.querySelector('.brand-panel');
+const page = document.querySelector('.page');
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const bubbleField = brandPanel.querySelector('.bubble-field');
+const bubbleNodes = [];
+const randomBubbleOffset = (range) => (Math.random() * range - range / 2) + 'px';
+
+for (let index = 0; index < 48; index += 1) {
+  const bubble = document.createElement('span');
+  const left = Math.random() * 100;
+  const top = Math.random() * 100;
+  const size = index < 6 ? 56 + Math.random() * 34 : 8 + Math.random() * 40;
+  bubble.className = 'brand-bubble';
+  bubble.style.setProperty('--bubble-left', left + '%');
+  bubble.style.setProperty('--bubble-top', top + '%');
+  bubble.style.setProperty('--bubble-size', size + 'px');
+  bubble.style.setProperty('--bubble-opacity', (0.1 + Math.random() * 0.18).toFixed(2));
+  bubble.style.setProperty('--bubble-duration', (12 + Math.random() * 12) + 's');
+  bubble.style.setProperty('--bubble-delay', (-Math.random() * 24) + 's');
+  bubble.style.setProperty('--bubble-drift-x1', randomBubbleOffset(48));
+  bubble.style.setProperty('--bubble-drift-y1', randomBubbleOffset(42));
+  bubble.style.setProperty('--bubble-drift-x2', randomBubbleOffset(48));
+  bubble.style.setProperty('--bubble-drift-y2', randomBubbleOffset(42));
+  bubble.style.setProperty('--bubble-drift-x3', randomBubbleOffset(48));
+  bubble.style.setProperty('--bubble-drift-y3', randomBubbleOffset(42));
+  bubbleField.append(bubble);
+  bubbleNodes.push({ element: bubble, left, top, size, index });
+}
+
+function updateBrandGlow(event) {
+  const bounds = brandPanel.getBoundingClientRect();
+  const x = event.clientX - bounds.left;
+  const y = event.clientY - bounds.top;
+  const horizontalPosition = x / bounds.width;
+  const verticalPosition = y / bounds.height;
+  brandPanel.style.setProperty('--pointer-x', (horizontalPosition * 100) + '%');
+  brandPanel.style.setProperty('--pointer-y', (verticalPosition * 100) + '%');
+  brandPanel.style.setProperty('--background-x', ((.5 - horizontalPosition) * 30) + 'px');
+  brandPanel.style.setProperty('--background-y', ((.5 - verticalPosition) * 30) + 'px');
+  bubbleNodes.forEach(({ element, left, top, size, index }) => {
+    const deltaX = (bounds.width * left / 100 + size / 2) - x;
+    const deltaY = (bounds.height * top / 100 + size / 2) - y;
+    const distance = Math.hypot(deltaX, deltaY);
+    const strength = Math.max(0, 1 - distance / 260) * (42 + size * 0.75);
+    const angle = distance ? Math.atan2(deltaY, deltaX) : index * 2.399;
+    element.style.setProperty('--scatter-x', (Math.cos(angle) * strength) + 'px');
+    element.style.setProperty('--scatter-y', (Math.sin(angle) * strength) + 'px');
+  });
+  brandPanel.classList.add('is-hovering');
+}
+
+function updatePageEffect(event) {
+  const bounds = page.getBoundingClientRect();
+  const horizontalPosition = (event.clientX - bounds.left) / bounds.width;
+  const verticalPosition = (event.clientY - bounds.top) / bounds.height;
+  page.style.setProperty('--page-pointer-x', (horizontalPosition * 100) + '%');
+  page.style.setProperty('--page-pointer-y', (verticalPosition * 100) + '%');
+  page.style.setProperty('--page-background-x', ((.5 - horizontalPosition) * 24) + 'px');
+  page.style.setProperty('--page-background-y', ((.5 - verticalPosition) * 24) + 'px');
+  page.classList.add('is-hovering');
+}
+
+page.addEventListener('pointerenter', (event) => {
+  if (event.pointerType !== 'mouse' || prefersReducedMotion.matches) return;
+  updatePageEffect(event);
+});
+page.addEventListener('pointermove', (event) => {
+  if (event.pointerType !== 'mouse' || prefersReducedMotion.matches) return;
+  updatePageEffect(event);
+});
+page.addEventListener('pointerleave', () => {
+  page.classList.remove('is-hovering');
+  page.style.setProperty('--page-pointer-x', '50%');
+  page.style.setProperty('--page-pointer-y', '50%');
+  page.style.setProperty('--page-background-x', '0px');
+  page.style.setProperty('--page-background-y', '0px');
+});
+
+brandPanel.addEventListener('pointerenter', (event) => {
+  if (event.pointerType !== 'mouse' || prefersReducedMotion.matches) return;
+  updateBrandGlow(event);
+});
+brandPanel.addEventListener('pointermove', (event) => {
+  if (event.pointerType !== 'mouse' || prefersReducedMotion.matches) return;
+  updateBrandGlow(event);
+});
+brandPanel.addEventListener('pointerleave', () => {
+  brandPanel.classList.remove('is-hovering');
+  brandPanel.style.setProperty('--pointer-x', '50%');
+  brandPanel.style.setProperty('--pointer-y', '50%');
+  brandPanel.style.setProperty('--background-x', '0px');
+  brandPanel.style.setProperty('--background-y', '0px');
+  bubbleNodes.forEach(({ element }) => {
+    element.style.setProperty('--scatter-x', '0px');
+    element.style.setProperty('--scatter-y', '0px');
+  });
+});
+
+/* ===================== sign in / sign up ===================== */
+let mode = 'signin'; // 'signin' | 'signup'
+
+function renderMode() {
+  $('tabSignin').classList.toggle('active', mode === 'signin');
+  $('tabSignup').classList.toggle('active', mode === 'signup');
+  $('tabSignin').setAttribute('aria-selected', String(mode === 'signin'));
+  $('tabSignup').setAttribute('aria-selected', String(mode === 'signup'));
+  $('authTitle').textContent = mode === 'signin' ? 'Welcome back' : 'Create your account';
+  $('authSub').textContent = mode === 'signin'
+    ? 'Sign in to continue your learning journey.'
+    : 'Start learning smarter — it only takes a minute.';
+  $('pwHint').textContent = mode === 'signup' ? 'Minimum 6 characters' : '';
+  $('password').setAttribute('autocomplete', mode === 'signin' ? 'current-password' : 'new-password');
+  $('forgotRow').style.display = mode === 'signin' ? '' : 'none';
+  const arrowIcon = '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  $('authSubmit').innerHTML = (mode === 'signin' ? 'Sign In ' : 'Create Account ') + arrowIcon;
+  $('authSubmit').dataset.label = $('authSubmit').innerHTML;
+  $('swapLine').innerHTML = mode === 'signin'
+    ? 'New to SkillAI? <button class="link-btn" type="button" id="swapBtn">Create an account</button>'
+    : 'Already have an account? <button class="link-btn" type="button" id="swapBtn">Sign in</button>';
+  $('swapBtn').addEventListener('click', () => { mode = mode === 'signin' ? 'signup' : 'signin'; clearAlert('authAlert'); renderMode(); });
+}
+
+$('tabSignin').addEventListener('click', () => { mode = 'signin'; clearAlert('authAlert'); renderMode(); });
+$('tabSignup').addEventListener('click', () => { mode = 'signup'; clearAlert('authAlert'); renderMode(); });
+
+// show/hide password
+function wireToggle(btnId, inputId) {
+  $(btnId).addEventListener('click', () => {
+    const input = $(inputId);
+    const showing = input.type === 'text';
+    input.type = showing ? 'password' : 'text';
+    const isVisible = !showing;
+    const button = $(btnId);
+    button.setAttribute('aria-label', isVisible ? 'Hide password' : 'Show password');
+    const showIcon = button.querySelector('[data-eye-show]');
+    const hideIcon = button.querySelector('[data-eye-hide]');
+    if (isVisible) {
+      showIcon.setAttribute('hidden', '');
+      hideIcon.removeAttribute('hidden');
+    } else {
+      showIcon.removeAttribute('hidden');
+      hideIcon.setAttribute('hidden', '');
+    }
+  });
+}
+wireToggle('togglePw', 'password');
+wireToggle('toggleNewPw', 'newPassword');
+
+$('authForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  clearAlert('authAlert');
+  const email = $('email').value.trim();
+  const password = $('password').value;
+
+  if (!emailOk(email)) { $('email').classList.add('invalid'); showAlert('authAlert', 'error', 'Please enter a valid email address.'); return; }
+  $('email').classList.remove('invalid');
+  if (password.length < 6) { showAlert('authAlert', 'error', 'Your password must be at least 6 characters long.'); return; }
+
+  const btn = $('authSubmit');
+  setLoading(btn, mode === 'signin' ? 'Signing in...' : 'Creating account...', true);
+
+  if (mode === 'signin' && !SUPABASE_CONFIGURED) {
+    sessionStorage.setItem('skillai-demo-email', email);
+    navigateWithTransition('dashboard.html');
+    return;
+  }
+
+  const client = await getSupabaseClient();
+  if (!client) {
+    setLoading(btn, '', false);
+    showAlert('authAlert', 'error', 'Could not load the sign-in service. Check your connection and try again.');
+    return;
+  }
+  const { error } = mode === 'signin'
+    ? await client.auth.signInWithPassword({ email, password })
+    : await client.auth.signUp({ email, password });
+
+  if (error) {
+    setLoading(btn, '', false);
+    showAlert('authAlert', 'error', friendlyError(error.message));
+    return;
+  }
+
+  if (mode === 'signup') {
+    setLoading(btn, '', false);
+    showAlert('authAlert', 'success', 'Account created! Welcome to SkillAI — setting up your dashboard...');
+    return;
+  }
+
+  // Successful sign-in: go to the dashboard
+  navigateWithTransition('dashboard.html');
+});
+
+/* ===================== social sign-in ===================== */
+async function socialSignIn(provider, btnId) {
+  clearAlert('authAlert');
+  const client = await getSupabaseClient();
+  if (!client) {
+    showAlert('authAlert', 'error', 'Social sign-in requires a configured authentication service.');
+    return;
+  }
+  const btn = $(btnId);
+  setLoading(btn, 'Connecting...', true, true);
+  const { error } = await client.auth.signInWithOAuth({
+    provider,
+    options: { redirectTo: window.location.origin }
+  });
+  // The browser redirects away on success; only an error lands here.
+  if (error) {
+    setLoading(btn, '', false);
+    showAlert('authAlert', 'error', friendlyError(error.message));
+  }
+}
+$('googleBtn').addEventListener('click', () => socialSignIn('google', 'googleBtn'));
+$('githubBtn').addEventListener('click', () => socialSignIn('github', 'githubBtn'));
+
+/* ===================== forgot password flow ===================== */
+$('forgotBtn').addEventListener('click', () => { showView('viewForgot'); $('forgotEmail').focus(); });
+$('backFromForgot').addEventListener('click', () => showView('viewAuth'));
+$('backFromSent').addEventListener('click', () => showView('viewAuth'));
+
+async function requestReset(email, alertBox, btn, busyLabel) {
+  clearAlert(alertBox);
+  if (!emailOk(email)) { showAlert(alertBox, 'error', 'Please enter a valid email address.'); return; }
+  const client = await getSupabaseClient();
+  if (!client) {
+    showAlert(alertBox, 'error', 'Password reset requires a configured authentication service.');
+    return;
+  }
+  setLoading(btn, busyLabel, true, true);
+  const { error } = await client.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin
+  });
+  setLoading(btn, '', false);
+  if (error) { showAlert(alertBox, 'error', friendlyError(error.message)); return; }
+  showView('viewSent');
+}
+
+$('forgotForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  requestReset($('forgotEmail').value, 'forgotAlert', $('forgotSubmit'), 'Sending reset link...');
+});
+$('resendBtn').addEventListener('click', () => {
+  showView('viewForgot');
+});
+
+/* ===================== set new password ===================== */
+// Supabase delivers the reset link back to your site with a recovery session;
+// when that happens we automatically show the "set new password" view.
+getSupabaseClient().then((client) => {
+  if (client) client.auth.onAuthStateChange((event) => {
+    if (event === 'PASSWORD_RECOVERY') showView('viewReset');
+  });
+});
+
+$('resetForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  clearAlert('resetAlert');
+  const password = $('newPassword').value;
+  if (password.length < 6) { showAlert('resetAlert', 'error', 'Your password must be at least 6 characters long.'); return; }
+
+  const btn = $('resetSubmit');
+  setLoading(btn, 'Updating password...', true, true);
+  const client = await getSupabaseClient();
+  if (!client) {
+    setLoading(btn, '', false);
+    showAlert('resetAlert', 'error', 'Could not load the sign-in service. Check your connection and try again.');
+    return;
+  }
+  const { error } = await client.auth.updateUser({ password });
+  setLoading(btn, '', false);
+
+  if (error) { showAlert('resetAlert', 'error', friendlyError(error.message)); return; }
+  showView('viewDone');
+});
+
+$('doneBtn').addEventListener('click', async () => {
+  const client = await getSupabaseClient();
+  if (client) await client.auth.signOut();
+  showView('viewAuth');
+});
+
+renderMode();
+</script>
+<script src="page-transitions.js"></script>
+</body>
+</html>
