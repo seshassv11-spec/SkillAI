@@ -8,19 +8,6 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..900&family=Outfit:wght@400..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link href="page-transitions.css" rel="stylesheet">
 <title>SkillAI | Sign In</title>
-<!-- Supabase library from a CDN — no install or build step needed -->
-<script async id="supabaseSdk" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-window.skillaiSupabaseReady = new Promise((resolve) => {
-  const sdk = document.getElementById('supabaseSdk');
-  if (window.supabase || !sdk) { resolve(); return; }
-  let timeoutId;
-  const finish = () => { window.clearTimeout(timeoutId); resolve(); };
-  timeoutId = window.setTimeout(finish, 6000);
-  sdk.addEventListener('load', finish, { once: true });
-  sdk.addEventListener('error', finish, { once: true });
-});
-</script>
 <style>
 :root{
   --ink:#21194b;--muted:#827d9c;--purple:#6246c7;--purple2:#8068df;
@@ -32,6 +19,7 @@ html,body{margin:0;min-height:100%;font-family:"DM Sans",ui-sans-serif,system-ui
 h1,h2,h3,.brand-name{font-family:"Outfit",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
 button,input{font:inherit}
 button{cursor:pointer}
+a,a:hover,a:focus,a:active{text-decoration:none}
 .page{position:relative;isolation:isolate;min-height:100vh;display:flex;flex-direction:column}
 .page-effects{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 .page-background{position:absolute;inset:-22px;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 78% 20%,rgba(128,104,223,.12),transparent 36%),radial-gradient(ellipse at 94% 80%,rgba(98,70,199,.1),transparent 34%),linear-gradient(135deg,#f7f6fb,#f2effa 55%,#f7f6fb);transform:translate3d(var(--page-background-x,0px),var(--page-background-y,0px),0) scale(1.05);transition:transform .24s cubic-bezier(.2,.8,.2,1)}
@@ -71,7 +59,7 @@ button{cursor:pointer}
 @keyframes panda-eye-blink{0%,14%,28%,100%{opacity:1}18%,24%{opacity:0}}
 @keyframes panda-wink-blink{0%,14%,28%,100%{opacity:0}18%,24%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.brand-mark .panda-eye-open,.brand-mark .panda-wink{transition:none}.brand-mark:hover .panda-logo,.brand-mark:hover .panda-tassel,.brand-mark:hover .panda-eye-open--right,.brand-mark:hover .panda-wink--right{animation:none}}
-.brand-name{font-weight:800;font-size:20px;letter-spacing:-.5px;line-height:1}
+.brand-name{font-weight:800;font-size:20px;letter-spacing:-.5px;line-height:1;color:inherit;text-decoration:none}
 .brand-sub{font-size:10px;font-weight:600;letter-spacing:.25em;color:#d3c8ff;margin-top:4px}
 .brand-copy{position:relative;z-index:1;max-width:440px;margin:48px 0}
 @media(min-width:1024px){.brand-copy{margin:0}}
@@ -198,7 +186,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #b8aaf0;outline-offse
     <div class="brand-row">
       <div class="brand-mark" aria-hidden="true"><svg class="panda-logo" viewBox="0 0 48 48" focusable="false"><circle cx="13" cy="21" r="7.5" fill="#211b30"/><circle cx="35" cy="21" r="7.5" fill="#211b30"/><circle cx="13" cy="21" r="3.3" fill="#6a5364"/><circle cx="35" cy="21" r="3.3" fill="#6a5364"/><ellipse cx="24" cy="30" rx="16.5" ry="15" fill="#fffdf8" stroke="#e9e1d7" stroke-width=".7"/><ellipse cx="18" cy="27.5" rx="4.3" ry="5.4" transform="rotate(18 18 27.5)" fill="#30283b"/><ellipse cx="30" cy="27.5" rx="4.3" ry="5.4" transform="rotate(-18 30 27.5)" fill="#30283b"/><circle class="panda-eye-open" cx="18" cy="27.5" r="1.35" fill="#fff"/><circle class="panda-eye-open panda-eye-open--right" cx="30" cy="27.5" r="1.35" fill="#fff"/><path class="panda-wink panda-wink--right" d="M27.2 28.1q2.8 2.2 5.6 0" fill="none" stroke="#fffdf8" stroke-width="1.6" stroke-linecap="round"/><circle cx="15.2" cy="33.8" r="1.6" fill="#f3a5b4" opacity=".8"/><circle cx="32.8" cy="33.8" r="1.6" fill="#f3a5b4" opacity=".8"/><ellipse cx="24" cy="33" rx="2.4" ry="1.7" fill="#211b30"/><path d="M24 34.7c-1.5 2-3.3 2.2-4.8 1.1m4.8-1.1c1.5 2 3.3 2.2 4.8 1.1" fill="none" stroke="#211b30" stroke-width="1" stroke-linecap="round"/><path d="m8 14 16-8 16 8-16 7z" fill="#4a348d" stroke="#f3c65e" stroke-width=".8" stroke-linejoin="round"/><circle cx="24" cy="13.8" r=".9" fill="#f3c65e"/><path d="M14 17v3q10 6 20 0v-3" fill="#6048ad" stroke="#f3c65e" stroke-width=".8" stroke-linejoin="round"/><g class="panda-tassel"><path d="M39.5 14v8" fill="none" stroke="#f3c65e" stroke-width="1.5" stroke-linecap="round"/><circle cx="39.5" cy="23" r="1.6" fill="#f3c65e"/></g></svg></div>
       <div>
-        <div class="brand-name">SkillAI</div>
+        <a class="brand-name" href="dashboard.html">SkillAI</a>
         <div class="brand-sub">LEARN · PRACTICE · GROW</div>
       </div>
     </div>
@@ -361,22 +349,12 @@ button:focus-visible,input:focus-visible{outline:3px solid #b8aaf0;outline-offse
   </main>
 </div>
 
-<script>
-/* =====================================================================
-   SETUP — paste your own values here (Supabase Dashboard → Settings → API)
-   ===================================================================== */
-const SUPABASE_URL = 'PASTE_YOUR_SUPABASE_URL_HERE';      // e.g. https://abcd1234.supabase.co
-const SUPABASE_ANON_KEY = 'PASTE_YOUR_ANON_KEY_HERE';     // the public "anon" key
+<script type="module">
+import { supabase, supabaseConfigured } from './src/lib/supabase.ts';
 
-const SUPABASE_CONFIGURED =
-  !SUPABASE_URL.startsWith('PASTE_') && !SUPABASE_ANON_KEY.startsWith('PASTE_');
-let supabaseClient = null;
+const SUPABASE_CONFIGURED = supabaseConfigured;
+const supabaseClient = supabaseConfigured ? supabase : null;
 async function getSupabaseClient() {
-  if (!SUPABASE_CONFIGURED) return null;
-  if (supabaseClient) return supabaseClient;
-  await window.skillaiSupabaseReady;
-  if (!window.supabase) return null;
-  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   return supabaseClient;
 }
 
@@ -643,7 +621,7 @@ async function socialSignIn(provider, btnId) {
   setLoading(btn, 'Connecting...', true, true);
   const { error } = await client.auth.signInWithOAuth({
     provider,
-    options: { redirectTo: window.location.origin }
+    options: { redirectTo: new URL('dashboard.html', window.location.href).toString() }
   });
   // The browser redirects away on success; only an error lands here.
   if (error) {
@@ -669,7 +647,7 @@ async function requestReset(email, alertBox, btn, busyLabel) {
   }
   setLoading(btn, busyLabel, true, true);
   const { error } = await client.auth.resetPasswordForEmail(email, {
-    redirectTo: window.location.origin
+    redirectTo: new URL('skillai-login.html', window.location.href).toString()
   });
   setLoading(btn, '', false);
   if (error) { showAlert(alertBox, 'error', friendlyError(error.message)); return; }
@@ -687,11 +665,22 @@ $('resendBtn').addEventListener('click', () => {
 /* ===================== set new password ===================== */
 // Supabase delivers the reset link back to your site with a recovery session;
 // when that happens we automatically show the "set new password" view.
-getSupabaseClient().then((client) => {
-  if (client) client.auth.onAuthStateChange((event) => {
-    if (event === 'PASSWORD_RECOVERY') showView('viewReset');
-  });
-});
+(async () => {
+  const client = await getSupabaseClient();
+  const session = client ? (await client.auth.getSession()).data.session : null;
+  const demoEmail = !client && sessionStorage.getItem('skillai-demo-email');
+  const isPasswordRecovery = new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery';
+
+  if ((session || demoEmail) && !isPasswordRecovery) {
+    window.location.replace('dashboard.html');
+    return;
+  }
+  if (client) {
+    client.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') showView('viewReset');
+    });
+  }
+})();
 
 $('resetForm').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -722,6 +711,6 @@ $('doneBtn').addEventListener('click', async () => {
 
 renderMode();
 </script>
-<script src="page-transitions.js"></script>
+<script type="module" src="page-transitions.js"></script>
 </body>
 </html>

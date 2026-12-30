@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react';
 import {
-  GraduationCap,
   Mail,
   Lock,
   Eye,
@@ -19,6 +18,7 @@ import {
   MailCheck,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import PandaLogo from '@/components/PandaLogo';
 
 type Mode = 'signin' | 'signup' | 'forgot' | 'sent' | 'reset';
 
@@ -216,11 +216,11 @@ export default function LoginPage() {
         />
 
         <div className="relative flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-xl bg-white/15 backdrop-blur-sm ring-1 ring-white/25">
-            <GraduationCap className="h-6 w-6" strokeWidth={1.8} />
+          <span className="panda-brand-mark grid h-11 w-11 place-items-center rounded-xl bg-white/15 backdrop-blur-sm ring-1 ring-white/25">
+            <PandaLogo className="h-full w-full" />
           </span>
           <div>
-            <p className="text-xl font-extrabold tracking-tight leading-none">SkillAI</p>
+            <a href="dashboard.html" className="text-xl font-extrabold tracking-tight leading-none">SkillAI</a>
             <p className="mt-1 text-[10px] font-semibold tracking-[0.25em] text-violet-200">
               LEARN · PRACTICE · GROW
             </p>
@@ -260,11 +260,11 @@ export default function LoginPage() {
       <main className="flex-1 flex items-center justify-center px-6 py-12 sm:px-10">
         <div className="w-full max-w-md">
           <div className="mb-8 lg:hidden flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-[#7459dc] to-[#5035b3] text-white shadow-md shadow-[#654ac344]">
-              <GraduationCap className="h-5 w-5" strokeWidth={1.8} />
+            <span className="panda-brand-mark grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-[#7459dc] to-[#5035b3] text-white shadow-md shadow-[#654ac344]">
+              <PandaLogo className="h-full w-full" />
             </span>
             <div>
-              <p className="text-lg font-extrabold tracking-tight leading-none">SkillAI</p>
+              <a href="dashboard.html" className="text-lg font-extrabold tracking-tight leading-none">SkillAI</a>
               <p className="mt-0.5 text-[9px] font-semibold tracking-[0.25em] text-[#827d9c]">
                 LEARN · PRACTICE · GROW
               </p>
