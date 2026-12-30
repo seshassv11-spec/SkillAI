@@ -18,7 +18,8 @@ interface AuthContextValue {
   loading: boolean;
   passwordRecovery: boolean;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
-  signUp: (email: string, password: string) => Promise<{ error: string | null }>;
+  signUp: (email: string, password: string) => Promise<{ error: string | null; confirmationRequired: boolean }>;
+  resendSignupConfirmation: (email: string) => Promise<{ error: string | null }>;
   signInWithProvider: (provider: OAuthProvider) => Promise<{ error: string | null }>;
   requestPasswordReset: (email: string) => Promise<{ error: string | null }>;
   updatePassword: (newPassword: string) => Promise<{ error: string | null }>;
@@ -107,9 +108,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!supabaseConfigured) {
           setDemoEmail(email);
           sessionStorage.setItem('skillai-demo-email', email);
-          return { error: null };
+          return { error: null, confirmationRequired: false };
         }
-        const { error } = await supabase.auth.signUp({ email, password });
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: appRedirectUrl() },
+        });
+        return {
+          error: error ? friendlyError(error.message) : null,
+          confirmationRequired: !data.session,
+        };
+      },
+      async resendSignupConfirmation(email) {
+        if (!supabaseConfigured) {
+          return { error: 'Email verification is not configured. Add the Supabase URL and anon key first.' };
+        }
+        const { error } = await supabase.auth.resend({
+          type: 'signup',
+          email,
+          options: { emailRedirectTo: appRedirectUrl() },
+        });
         return { error: error ? friendlyError(error.message) : null };
       },
       async signInWithProvider(provider) {

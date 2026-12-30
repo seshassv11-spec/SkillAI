@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useMemo, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import {
   Mail,
   Lock,
@@ -13,14 +13,23 @@ import {
   AlertCircle,
   ArrowRight,
   ArrowLeft,
-  ShieldCheck,
   KeyRound,
   MailCheck,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import PandaLogo from '@/components/PandaLogo';
 
-type Mode = 'signin' | 'signup' | 'forgot' | 'sent' | 'reset';
+type Mode = 'signin' | 'signup' | 'confirm' | 'forgot' | 'sent' | 'reset';
+type Bubble = {
+  left: number;
+  top: number;
+  size: number;
+  opacity: number;
+  duration: number;
+  delay: number;
+  drift: number[];
+};
+type EffectStyle = React.CSSProperties & { [key: `--${string}`]: string | number };
 
 const highlights = [
   {
@@ -75,6 +84,7 @@ export default function LoginPage() {
   const {
     signIn,
     signUp,
+    resendSignupConfirmation,
     signInWithProvider,
     requestPasswordReset,
     updatePassword,
@@ -87,9 +97,115 @@ export default function LoginPage() {
   const [oauthProvider, setOauthProvider] = useState<'google' | 'github' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
+  const brandPanelRef = useRef<HTMLElement>(null);
+  const bubbleRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const bubbles = useMemo<Bubble[]>(
+    () =>
+      Array.from({ length: 48 }, (_, index) => ({
+        left: Math.random() * 100,
+        top: Math.random() * 100,
+        size: index < 6 ? 56 + Math.random() * 34 : 8 + Math.random() * 40,
+        opacity: 0.1 + Math.random() * 0.18,
+        duration: 12 + Math.random() * 12,
+        delay: -Math.random() * 24,
+        drift: Array.from({ length: 6 }, (_, driftIndex) =>
+          Math.random() * (driftIndex % 2 === 0 ? 48 : 42) -
+          (driftIndex % 2 === 0 ? 24 : 21),
+        ),
+      })),
+    [],
+  );
 
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const authFormValid = emailValid && password.length >= 6;
+
+  function handlePagePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    const page = event.currentTarget;
+    const bounds = page.getBoundingClientRect();
+    const horizontalPosition = (event.clientX - bounds.left) / bounds.width;
+    const verticalPosition = (event.clientY - bounds.top) / bounds.height;
+    page.style.setProperty('--page-pointer-x', `${horizontalPosition * 100}%`);
+    page.style.setProperty('--page-pointer-y', `${verticalPosition * 100}%`);
+    page.style.setProperty('--page-background-x', `${(0.5 - horizontalPosition) * 24}px`);
+    page.style.setProperty('--page-background-y', `${(0.5 - verticalPosition) * 24}px`);
+    page.classList.add('is-hovering');
+  }
+
+  function resetPagePointerEffect() {
+    const page = pageRef.current;
+    if (!page) return;
+    page.classList.remove('is-hovering');
+    page.style.setProperty('--page-pointer-x', '50%');
+    page.style.setProperty('--page-pointer-y', '50%');
+    page.style.setProperty('--page-background-x', '0px');
+    page.style.setProperty('--page-background-y', '0px');
+  }
+
+  function handleBrandPointerMove(event: ReactPointerEvent<HTMLElement>) {
+    if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    const panel = event.currentTarget;
+    const bounds = panel.getBoundingClientRect();
+    const x = event.clientX - bounds.left;
+    const y = event.clientY - bounds.top;
+    const horizontalPosition = x / bounds.width;
+    const verticalPosition = y / bounds.height;
+    panel.style.setProperty('--pointer-x', `${horizontalPosition * 100}%`);
+    panel.style.setProperty('--pointer-y', `${verticalPosition * 100}%`);
+    panel.style.setProperty('--background-x', `${(0.5 - horizontalPosition) * 30}px`);
+    panel.style.setProperty('--background-y', `${(0.5 - verticalPosition) * 30}px`);
+
+    bubbles.forEach((bubble, index) => {
+      const deltaX = (bounds.width * bubble.left) / 100 + bubble.size / 2 - x;
+      const deltaY = (bounds.height * bubble.top) / 100 + bubble.size / 2 - y;
+      const distance = Math.hypot(deltaX, deltaY);
+      const strength = Math.max(0, 1 - distance / 260) * (42 + bubble.size * 0.75);
+      const angle = distance ? Math.atan2(deltaY, deltaX) : index * 2.399;
+      const element = bubbleRefs.current[index];
+      element?.style.setProperty('--scatter-x', `${Math.cos(angle) * strength}px`);
+      element?.style.setProperty('--scatter-y', `${Math.sin(angle) * strength}px`);
+    });
+
+    panel.classList.add('is-hovering');
+  }
+
+  function resetBrandPointerEffect() {
+    const panel = brandPanelRef.current;
+    if (!panel) return;
+    panel.classList.remove('is-hovering');
+    panel.style.setProperty('--pointer-x', '50%');
+    panel.style.setProperty('--pointer-y', '50%');
+    panel.style.setProperty('--background-x', '0px');
+    panel.style.setProperty('--background-y', '0px');
+    bubbleRefs.current.forEach((bubble) => {
+      bubble?.style.setProperty('--scatter-x', '0px');
+      bubble?.style.setProperty('--scatter-y', '0px');
+    });
+  }
+
+  function getBubbleStyle(bubble: Bubble): EffectStyle {
+    return {
+      '--bubble-left': `${bubble.left}%`,
+      '--bubble-top': `${bubble.top}%`,
+      '--bubble-size': `${bubble.size}px`,
+      '--bubble-opacity': bubble.opacity.toFixed(2),
+      '--bubble-duration': `${bubble.duration}s`,
+      '--bubble-delay': `${bubble.delay}s`,
+      '--bubble-drift-x1': `${bubble.drift[0]}px`,
+      '--bubble-drift-y1': `${bubble.drift[1]}px`,
+      '--bubble-drift-x2': `${bubble.drift[2]}px`,
+      '--bubble-drift-y2': `${bubble.drift[3]}px`,
+      '--bubble-drift-x3': `${bubble.drift[4]}px`,
+      '--bubble-drift-y3': `${bubble.drift[5]}px`,
+    };
+  }
 
   function resetFeedback() {
     setError(null);
@@ -120,8 +236,29 @@ export default function LoginPage() {
     }
 
     if (mode === 'signup') {
-      setNotice('Account created! Welcome to SkillAI — setting up your dashboard...');
+      setSubmitting(false);
+      setPassword('');
+      if ('confirmationRequired' in result && result.confirmationRequired) {
+        setMode('confirm');
+        return;
+      }
+      setNotice('Account created! Your dashboard is ready.');
     }
+  }
+
+  async function handleResendSignupConfirmation() {
+    if (!emailValid || submitting) return;
+    setSubmitting(true);
+    resetFeedback();
+
+    const result = await resendSignupConfirmation(email.trim());
+    setSubmitting(false);
+
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
+    setNotice(`A new verification email was sent to ${email.trim()}.`);
   }
 
   async function handleForgotSubmit(e: FormEvent) {
@@ -186,6 +323,10 @@ export default function LoginPage() {
       title: 'Create your account',
       sub: 'Start learning smarter — it only takes a minute.',
     },
+    confirm: {
+      title: 'Verify your email',
+      sub: 'Confirm your email address to finish creating your account.',
+    },
     forgot: {
       title: 'Reset your password',
       sub: 'Enter your account email and we will send you a reset link.',
@@ -203,22 +344,49 @@ export default function LoginPage() {
   const showSocial = mode === 'signin' || mode === 'signup';
 
   return (
-    <div className="min-h-screen bg-[#f7f6fb] text-[#21194b] flex flex-col lg:flex-row font-sans">
+    <div
+      ref={pageRef}
+      onPointerMove={handlePagePointerMove}
+      onPointerLeave={resetPagePointerEffect}
+      className="login-page relative isolate min-h-screen bg-[#f7f6fb] text-[#21194b] flex flex-col lg:flex-row font-sans"
+    >
+      <div className="login-page-effects" aria-hidden="true">
+        <div className="login-page-background" />
+        <div className="login-page-glow" />
+      </div>
       {/* Brand panel */}
-      <aside className="relative overflow-hidden lg:w-[46%] xl:w-[42%] bg-gradient-to-br from-[#6246c7] via-[#6e51d1] to-[#5035b3] text-white px-8 py-12 sm:px-12 lg:px-14 flex flex-col justify-between">
+      <aside
+        ref={brandPanelRef}
+        onPointerMove={handleBrandPointerMove}
+        onPointerLeave={resetBrandPointerEffect}
+        className="login-brand-panel relative z-10 overflow-hidden lg:w-[46%] xl:w-[42%] bg-gradient-to-br from-[#6246c7] via-[#6e51d1] to-[#5035b3] text-white px-8 py-12 sm:px-12 lg:px-14 flex flex-col justify-between"
+      >
+        <div className="login-brand-background" aria-hidden="true" />
+        <div className="login-bubble-field" aria-hidden="true">
+          {bubbles.map((bubble, index) => (
+            <span
+              key={index}
+              ref={(element) => {
+                bubbleRefs.current[index] = element;
+              }}
+              className="login-brand-bubble"
+              style={getBubbleStyle(bubble)}
+            />
+          ))}
+        </div>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full border border-white/15 shadow-[0_0_0_30px_rgba(255,255,255,0.04),0_0_0_60px_rgba(255,255,255,0.03)]"
+          className="pointer-events-none absolute z-10 -right-24 -top-24 h-80 w-80 rounded-full border border-white/15 shadow-[0_0_0_30px_rgba(255,255,255,0.04),0_0_0_60px_rgba(255,255,255,0.03)]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -left-16 bottom-10 h-56 w-56 rounded-full border border-white/10"
+          className="pointer-events-none absolute z-10 -left-16 bottom-10 h-56 w-56 rounded-full border border-white/10"
         />
 
-        <div className="relative flex items-center gap-3">
-          <span className="panda-brand-mark grid h-11 w-11 place-items-center rounded-xl bg-white/15 backdrop-blur-sm ring-1 ring-white/25">
+        <div className="relative z-10 flex items-center gap-3">
+          <a href="dashboard.html" aria-label="SkillAI home" title="SkillAI home" className="panda-brand-mark grid h-11 w-11 place-items-center rounded-xl bg-white/15 backdrop-blur-sm ring-1 ring-white/25">
             <PandaLogo className="h-full w-full" />
-          </span>
+          </a>
           <div>
             <a href="dashboard.html" className="text-xl font-extrabold tracking-tight leading-none">SkillAI</a>
             <p className="mt-1 text-[10px] font-semibold tracking-[0.25em] text-violet-200">
@@ -227,7 +395,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <div className="relative my-12 lg:my-0 max-w-md">
+        <div className="relative z-10 my-12 lg:my-0 max-w-md">
           <h1 className="text-3xl sm:text-4xl font-extrabold leading-[1.15] tracking-tight">
             Your personal AI-powered learning space.
           </h1>
@@ -251,18 +419,19 @@ export default function LoginPage() {
           </ul>
         </div>
 
-        <p className="relative text-xs text-violet-200/70">
+        <p className="relative z-10 text-xs text-violet-200/70">
           Trusted by thousands of learners worldwide.
         </p>
+        <div className="login-brand-glow" aria-hidden="true" />
       </aside>
 
       {/* Form panel */}
-      <main className="flex-1 flex items-center justify-center px-6 py-12 sm:px-10">
+      <main className="relative z-10 flex-1 flex items-center justify-center px-6 py-12 sm:px-10">
         <div className="w-full max-w-md">
           <div className="mb-8 lg:hidden flex items-center gap-3">
-            <span className="panda-brand-mark grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-[#7459dc] to-[#5035b3] text-white shadow-md shadow-[#654ac344]">
+            <a href="dashboard.html" aria-label="SkillAI home" title="SkillAI home" className="panda-brand-mark grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-[#7459dc] to-[#5035b3] text-white shadow-md shadow-[#654ac344]">
               <PandaLogo className="h-full w-full" />
-            </span>
+            </a>
             <div>
               <a href="dashboard.html" className="text-lg font-extrabold tracking-tight leading-none">SkillAI</a>
               <p className="mt-0.5 text-[9px] font-semibold tracking-[0.25em] text-[#827d9c]">
@@ -315,7 +484,7 @@ export default function LoginPage() {
               </div>
             )}
 
-            {(mode === 'forgot' || mode === 'sent' || mode === 'reset') && (
+            {(mode === 'confirm' || mode === 'forgot' || mode === 'sent' || mode === 'reset') && (
               <div className="mb-7">
                 <span className="mb-4 grid h-11 w-11 place-items-center rounded-xl bg-[#f0edfc] text-[#6246c7]">
                   {mode === 'sent' ? (
@@ -350,6 +519,31 @@ export default function LoginPage() {
                   className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#e2ddf2] bg-white text-sm font-bold text-[#4a4468] transition-colors hover:border-[#d8cff8] hover:text-[#6246c7]"
                 >
                   <ArrowLeft className="h-4 w-4" strokeWidth={2} />
+                  Back to sign in
+                </button>
+              </div>
+            )}
+
+            {mode === 'confirm' && (
+              <div className="space-y-5">
+                <div className="rounded-xl border border-[#e2ddf2] bg-[#f8f7fc] px-4 py-3.5 text-sm text-[#5e5877]">
+                  We sent a verification link to <strong className="break-all">{email}</strong>.
+                  Open it to confirm your email, then sign in. Check your spam folder if it
+                  does not arrive.
+                </div>
+                <button
+                  type="button"
+                  disabled={!emailValid || submitting}
+                  onClick={() => void handleResendSignupConfirmation()}
+                  className="flex h-12 w-full items-center justify-center rounded-xl border border-[#e2ddf2] bg-white text-sm font-bold text-[#4a4468] transition-colors hover:border-[#d8cff8] hover:text-[#6246c7] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {submitting ? 'Sending verification email...' : 'Resend verification email'}
+                </button>
+                <button
+                  type="button"
+                  onClick={goBackToSignIn}
+                  className="flex h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#6246c7] to-[#8068df] text-sm font-bold text-white"
+                >
                   Back to sign in
                 </button>
               </div>

@@ -6,6 +6,138 @@ body {
   font-family: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
+.login-page-effects {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.login-page-background {
+  position: absolute;
+  inset: -22px;
+  background:
+    radial-gradient(ellipse at 78% 20%, rgba(128, 104, 223, .12), transparent 36%),
+    radial-gradient(ellipse at 94% 80%, rgba(98, 70, 199, .1), transparent 34%),
+    linear-gradient(135deg, #f7f6fb, #f2effa 55%, #f7f6fb);
+  transform: translate3d(var(--page-background-x, 0px), var(--page-background-y, 0px), 0) scale(1.05);
+  transition: transform .24s cubic-bezier(.2, .8, .2, 1);
+}
+
+.login-page-glow {
+  position: absolute;
+  left: var(--page-pointer-x, 50%);
+  top: var(--page-pointer-y, 50%);
+  width: 480px;
+  height: 480px;
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(circle, rgba(128, 104, 223, .14), rgba(128, 104, 223, .06) 34%, transparent 72%);
+  transform: translate(-50%, -50%);
+  transition: left .14s ease-out, top .14s ease-out, opacity .2s;
+}
+
+.login-page.is-hovering .login-page-glow {
+  opacity: 1;
+}
+
+body.dark .login-page-glow {
+  background: radial-gradient(circle, rgba(194, 179, 255, .16), rgba(128, 104, 223, .08) 34%, transparent 72%);
+}
+
+.login-brand-panel {
+  --background-x: 0px;
+  --background-y: 0px;
+  isolation: isolate;
+}
+
+.login-brand-background {
+  position: absolute;
+  inset: -22px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 80% 18%, rgba(190, 173, 255, .26), transparent 38%),
+    radial-gradient(ellipse at 10% 88%, rgba(38, 23, 112, .3), transparent 48%),
+    linear-gradient(120deg, #6246c7, #6e51d1 55%, #5035b3);
+  transform: translate3d(var(--background-x), var(--background-y), 0) scale(1.06);
+  transition: transform .24s cubic-bezier(.2, .8, .2, 1), filter .3s;
+}
+
+.login-brand-panel.is-hovering .login-brand-background {
+  filter: saturate(1.1);
+}
+
+.login-bubble-field {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.login-brand-bubble {
+  position: absolute;
+  left: var(--bubble-left);
+  top: var(--bubble-top);
+  width: var(--bubble-size);
+  height: var(--bubble-size);
+  border: 1px solid rgba(255, 255, 255, .24);
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 26%, rgba(255, 255, 255, .2), rgba(255, 255, 255, .045) 48%, rgba(178, 159, 255, .035) 70%, transparent 73%);
+  box-shadow: inset -3px -4px 8px rgba(28, 14, 89, .08), 0 0 16px rgba(255, 255, 255, .07);
+  opacity: var(--bubble-opacity);
+  translate: var(--scatter-x, 0px) var(--scatter-y, 0px);
+  transition: translate .12s cubic-bezier(.16, 1, .3, 1);
+  animation: login-bubble-float var(--bubble-duration) ease-in-out var(--bubble-delay) infinite;
+}
+
+.login-brand-bubble::after {
+  content: "";
+  position: absolute;
+  left: 23%;
+  top: 17%;
+  width: 17%;
+  height: 17%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .65);
+  filter: blur(.4px);
+}
+
+@keyframes login-bubble-float {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(.96); }
+  25% { transform: translate3d(var(--bubble-drift-x1), var(--bubble-drift-y1), 0) scale(1.04); }
+  50% { transform: translate3d(var(--bubble-drift-x2), var(--bubble-drift-y2), 0) scale(.98); }
+  75% { transform: translate3d(var(--bubble-drift-x3), var(--bubble-drift-y3), 0) scale(1.05); }
+}
+
+.login-brand-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.login-brand-glow::before {
+  content: "";
+  position: absolute;
+  left: var(--pointer-x, 50%);
+  top: var(--pointer-y, 50%);
+  width: 440px;
+  height: 440px;
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(circle, rgba(255, 255, 255, .15), rgba(227, 220, 255, .06) 35%, transparent 72%);
+  transform: translate(-50%, -50%);
+  transition: left .14s ease-out, top .14s ease-out, opacity .2s;
+}
+
+.login-brand-panel.is-hovering .login-brand-glow::before {
+  opacity: 1;
+}
+
 a,
 a:hover,
 a:focus,
@@ -95,6 +227,18 @@ h3 {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .login-page-background,
+  .login-page-glow,
+  .login-brand-background,
+  .login-brand-bubble,
+  .login-brand-glow::before {
+    transition: none;
+  }
+
+  .login-brand-bubble {
+    animation: none;
+  }
+
   .panda-brand-mark .panda-eye-open,
   .panda-brand-mark .panda-wink {
     transition: none;

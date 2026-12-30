@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..900&family=Outfit:wght@400..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link href="page-transitions.css" rel="stylesheet">
+<link href="/cursor-glow.css" rel="stylesheet">
 <title>SkillAI - Sign In</title>
 <style>
 :root{
@@ -590,9 +591,13 @@ $('authForm').addEventListener('submit', async (e) => {
     showAlert('authAlert', 'error', 'Could not load the sign-in service. Check your connection and try again.');
     return;
   }
-  const { error } = mode === 'signin'
+  const { data, error } = mode === 'signin'
     ? await client.auth.signInWithPassword({ email, password })
-    : await client.auth.signUp({ email, password });
+    : await client.auth.signUp({
+      email,
+      password,
+      options: { emailRedirectTo: new URL('index.html', window.location.href).toString() }
+    });
 
   if (error) {
     setLoading(btn, '', false);
@@ -602,7 +607,11 @@ $('authForm').addEventListener('submit', async (e) => {
 
   if (mode === 'signup') {
     setLoading(btn, '', false);
-    showAlert('authAlert', 'success', 'Account created! Welcome to SkillAI — setting up your dashboard...');
+    if (data.session) {
+      navigateWithTransition('dashboard.html');
+    } else {
+      showAlert('authAlert', 'success', 'Account created. Check your email and confirm your address before signing in.');
+    }
     return;
   }
 
@@ -712,6 +721,7 @@ $('doneBtn').addEventListener('click', async () => {
 
 renderMode();
 </script>
+<script type="module" src="/cursor-glow.js"></script>
 <script type="module" src="page-transitions.js"></script>
 </body>
 </html>
