@@ -138,7 +138,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return { error: 'Password update is not configured. Add the Supabase URL and anon key first.' };
         }
         const { error } = await supabase.auth.updateUser({ password: newPassword });
-        if (!error) setPasswordRecovery(false);
         return { error: error ? friendlyError(error.message) : null };
       },
       clearPasswordRecovery() {

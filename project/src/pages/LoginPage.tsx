@@ -25,7 +25,7 @@ type Mode = 'signin' | 'signup' | 'forgot' | 'sent' | 'reset';
 const highlights = [
   {
     icon: BrainCircuit,
-    title: 'AI Tutor, always on',
+    title: 'SkillAI Tutor, always on',
     text: 'Ask any doubt and get a clear, step-by-step explanation instantly.',
   },
   {
@@ -232,7 +232,7 @@ export default function LoginPage() {
             Your personal AI-powered learning space.
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-violet-100/90">
-            Master new subjects with an AI tutor at your side, personalized course
+            Master new subjects with SkillAI Tutor at your side, personalized course
             recommendations, and progress tracking that keeps you motivated.
           </p>
 
