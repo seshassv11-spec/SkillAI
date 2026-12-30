@@ -7,8 +7,15 @@ import {
   LineChart,
   AlertCircle,
 } from 'lucide-react';
+import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
 import { useAuth } from '@/context/AuthContext';
 import PandaLogo from '@/components/PandaLogo';
+import { supabase, supabaseConfigured } from '@/lib/supabase';
+
+type CaptchaVerificationResponse = {
+  success?: boolean;
+  error?: string;
+};
 
 type Bubble = {
   left: number;
@@ -72,12 +79,15 @@ function GitHubIcon() {
 
 export default function LoginPage() {
   const { signInWithProvider } = useAuth();
+  const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim() ?? '';
   const [submitting, setSubmitting] = useState(false);
   const [oauthProvider, setOauthProvider] = useState<'google' | 'github' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const pageRef = useRef<HTMLDivElement>(null);
   const brandPanelRef = useRef<HTMLElement>(null);
   const bubbleRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const turnstileRef = useRef<TurnstileInstance | null>(null);
   const bubbles = useMemo<Bubble[]>(
     () =>
       Array.from({ length: 48 }, (_, index) => ({
@@ -182,18 +192,90 @@ export default function LoginPage() {
     };
   }
 
+  function resetCaptcha() {
+    setCaptchaToken(null);
+    turnstileRef.current?.reset();
+  }
+
   async function handleOAuth(provider: 'google' | 'github') {
     if (submitting) return;
+    if (!turnstileSiteKey) {
+      setError('Sign-in verification is not configured. Please contact support.');
+      return;
+    }
+    if (!captchaToken) {
+      setError('Complete the CAPTCHA verification before signing in.');
+      return;
+    }
+    if (!supabaseConfigured) {
+      setError('The sign-in service is not configured. Please try again later.');
+      return;
+    }
+
     setSubmitting(true);
     setError(null);
     setOauthProvider(provider);
-    const result = await signInWithProvider(provider);
-    // The browser redirects away on success; only an error lands here.
-    if (result.error) {
-      setError(result.error);
+
+    try {
+      const { data, error: verificationError } =
+        await supabase.functions.invoke<CaptchaVerificationResponse>('verify-turnstile', {
+          body: { token: captchaToken },
+        });
+      resetCaptcha();
+
+      if (verificationError) {
+        setError(`CAPTCHA verification failed: ${verificationError.message}`);
+        setSubmitting(false);
+        setOauthProvider(null);
+        return;
+      }
+
+      if (data?.success !== true) {
+        setError(data?.error || 'CAPTCHA verification failed. Please complete it again.');
+        setSubmitting(false);
+        setOauthProvider(null);
+        return;
+      }
+    } catch (verificationError) {
+      resetCaptcha();
+      setError(
+        verificationError instanceof Error
+          ? `CAPTCHA verification failed: ${verificationError.message}`
+          : 'CAPTCHA verification failed. Please complete it again.',
+      );
       setSubmitting(false);
       setOauthProvider(null);
+      return;
     }
+
+    try {
+      const result = await signInWithProvider(provider);
+      if (result.error) {
+        setError(result.error);
+        setSubmitting(false);
+        setOauthProvider(null);
+        resetCaptcha();
+      }
+    } catch (authError) {
+      setError(authError instanceof Error ? authError.message : 'Sign-in could not be started.');
+      setSubmitting(false);
+      setOauthProvider(null);
+      resetCaptcha();
+    }
+  }
+
+  function handleCaptchaExpired() {
+    resetCaptcha();
+    setError('CAPTCHA expired. Please complete it again.');
+  }
+
+  function handleCaptchaError(errorCode?: string) {
+    resetCaptcha();
+    setError(
+      errorCode
+        ? `CAPTCHA could not be verified (${errorCode}). Please try again.`
+        : 'CAPTCHA could not be verified. Please try again.',
+    );
   }
 
   return (
@@ -311,6 +393,26 @@ export default function LoginPage() {
               </div>
             )}
 
+            <div className="mb-5 flex min-h-[65px] justify-center">
+              {turnstileSiteKey ? (
+                <Turnstile
+                  ref={turnstileRef}
+                  siteKey={turnstileSiteKey}
+                  options={{ action: 'login', theme: 'light' }}
+                  onSuccess={(token) => {
+                    setCaptchaToken(token);
+                    setError(null);
+                  }}
+                  onExpire={handleCaptchaExpired}
+                  onError={handleCaptchaError}
+                />
+              ) : (
+                <p role="alert" className="self-center text-center text-xs text-rose-700">
+                  Sign-in verification is not configured. Please contact support.
+                </p>
+              )}
+            </div>
+
             <div className="mb-3 text-[10px] font-bold uppercase tracking-wider text-[#aaa5bc]">
               Choose a sign-in method
             </div>
@@ -318,7 +420,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => void handleOAuth('google')}
-                disabled={submitting}
+                disabled={submitting || !captchaToken || !turnstileSiteKey}
                 className="flex h-11 items-center justify-center gap-2.5 rounded-xl border border-[#e2ddf2] bg-white text-sm font-bold text-[#4a4468] transition-all duration-200 hover:border-[#d8cff8] hover:bg-[#f8f7fc] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {submitting && oauthProvider === 'google' ? (
@@ -331,7 +433,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => void handleOAuth('github')}
-                disabled={submitting}
+                disabled={submitting || !captchaToken || !turnstileSiteKey}
                 className="flex h-11 items-center justify-center gap-2.5 rounded-xl border border-[#e2ddf2] bg-white text-sm font-bold text-[#4a4468] transition-all duration-200 hover:border-[#d8cff8] hover:bg-[#f8f7fc] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {submitting && oauthProvider === 'github' ? (
