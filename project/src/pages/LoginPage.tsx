@@ -1,25 +1,15 @@
-import { useMemo, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import {
-  Mail,
-  Lock,
-  Eye,
-  EyeOff,
   Loader2,
   Sparkles,
   BookOpen,
   BrainCircuit,
   LineChart,
-  CheckCircle2,
   AlertCircle,
-  ArrowRight,
-  ArrowLeft,
-  KeyRound,
-  MailCheck,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import PandaLogo from '@/components/PandaLogo';
 
-type Mode = 'signin' | 'signup' | 'confirm' | 'forgot' | 'sent' | 'reset';
 type Bubble = {
   left: number;
   top: number;
@@ -81,22 +71,10 @@ function GitHubIcon() {
 }
 
 export default function LoginPage() {
-  const {
-    signIn,
-    signUp,
-    resendSignupConfirmation,
-    signInWithProvider,
-    requestPasswordReset,
-    updatePassword,
-  } = useAuth();
-  const [mode, setMode] = useState<Mode>('signin');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
+  const { signInWithProvider } = useAuth();
   const [submitting, setSubmitting] = useState(false);
   const [oauthProvider, setOauthProvider] = useState<'google' | 'github' | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const pageRef = useRef<HTMLDivElement>(null);
   const brandPanelRef = useRef<HTMLElement>(null);
   const bubbleRefs = useRef<(HTMLSpanElement | null)[]>([]);
@@ -116,9 +94,6 @@ export default function LoginPage() {
       })),
     [],
   );
-
-  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
-  const authFormValid = emailValid && password.length >= 6;
 
   function handlePagePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
     if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -207,97 +182,10 @@ export default function LoginPage() {
     };
   }
 
-  function resetFeedback() {
-    setError(null);
-    setNotice(null);
-  }
-
-  function goBackToSignIn() {
-    setMode('signin');
-    setPassword('');
-    resetFeedback();
-  }
-
-  async function handleAuthSubmit(e: FormEvent) {
-    e.preventDefault();
-    if (!authFormValid || submitting) return;
-    setSubmitting(true);
-    resetFeedback();
-
-    const result =
-      mode === 'signin'
-        ? await signIn(email.trim(), password)
-        : await signUp(email.trim(), password);
-
-    if (result.error) {
-      setError(result.error);
-      setSubmitting(false);
-      return;
-    }
-
-    if (mode === 'signup') {
-      setSubmitting(false);
-      setPassword('');
-      if ('confirmationRequired' in result && result.confirmationRequired) {
-        setMode('confirm');
-        return;
-      }
-      setNotice('Account created! Your dashboard is ready.');
-    }
-  }
-
-  async function handleResendSignupConfirmation() {
-    if (!emailValid || submitting) return;
-    setSubmitting(true);
-    resetFeedback();
-
-    const result = await resendSignupConfirmation(email.trim());
-    setSubmitting(false);
-
-    if (result.error) {
-      setError(result.error);
-      return;
-    }
-    setNotice(`A new verification email was sent to ${email.trim()}.`);
-  }
-
-  async function handleForgotSubmit(e: FormEvent) {
-    e.preventDefault();
-    if (!emailValid || submitting) return;
-    setSubmitting(true);
-    resetFeedback();
-
-    const result = await requestPasswordReset(email.trim());
-    setSubmitting(false);
-
-    if (result.error) {
-      setError(result.error);
-      return;
-    }
-    setMode('sent');
-  }
-
-  async function handleResetSubmit(e: FormEvent) {
-    e.preventDefault();
-    if (password.length < 6 || submitting) return;
-    setSubmitting(true);
-    resetFeedback();
-
-    const result = await updatePassword(password);
-    setSubmitting(false);
-
-    if (result.error) {
-      setError(result.error);
-      return;
-    }
-    setNotice('Your password has been updated. You are all set!');
-    setPassword('');
-  }
-
   async function handleOAuth(provider: 'google' | 'github') {
     if (submitting) return;
     setSubmitting(true);
-    resetFeedback();
+    setError(null);
     setOauthProvider(provider);
     const result = await signInWithProvider(provider);
     // The browser redirects away on success; only an error lands here.
@@ -307,41 +195,6 @@ export default function LoginPage() {
       setOauthProvider(null);
     }
   }
-
-  function switchMode(next: Mode) {
-    setMode(next);
-    if (next !== 'reset') setPassword('');
-    resetFeedback();
-  }
-
-  const cardHeadings: Record<Mode, { title: string; sub: string }> = {
-    signin: {
-      title: 'Welcome back',
-      sub: 'Sign in to continue your learning journey.',
-    },
-    signup: {
-      title: 'Create your account',
-      sub: 'Start learning smarter — it only takes a minute.',
-    },
-    confirm: {
-      title: 'Verify your email',
-      sub: 'Confirm your email address to finish creating your account.',
-    },
-    forgot: {
-      title: 'Reset your password',
-      sub: 'Enter your account email and we will send you a reset link.',
-    },
-    sent: {
-      title: 'Check your inbox',
-      sub: 'We have sent a password reset link to your email.',
-    },
-    reset: {
-      title: 'Set a new password',
-      sub: 'Choose a new password for your account.',
-    },
-  };
-
-  const showSocial = mode === 'signin' || mode === 'signup';
 
   return (
     <div
@@ -354,7 +207,6 @@ export default function LoginPage() {
         <div className="login-page-background" />
         <div className="login-page-glow" />
       </div>
-      {/* Brand panel */}
       <aside
         ref={brandPanelRef}
         onPointerMove={handleBrandPointerMove}
@@ -425,7 +277,6 @@ export default function LoginPage() {
         <div className="login-brand-glow" aria-hidden="true" />
       </aside>
 
-      {/* Form panel */}
       <main className="relative z-10 flex-1 flex items-center justify-center px-6 py-12 sm:px-10">
         <div className="w-full max-w-md">
           <div className="mb-8 lg:hidden flex items-center gap-3">
@@ -441,113 +292,14 @@ export default function LoginPage() {
           </div>
 
           <div className="rounded-2xl border border-[#ece9f5] bg-white p-7 sm:p-9 shadow-[0_8px_26px_rgba(42,29,91,0.055)]">
-            {mode === 'signin' && (
-              <div className="mb-7">
-                <h2 className="text-2xl font-extrabold tracking-tight text-[#21194b]">
-                  Welcome back
-                </h2>
-                <p className="mt-2 text-sm text-[#827d9c]">
-                  Sign in to continue your learning journey.
-                </p>
-              </div>
-            )}
-
-            {mode === 'signin' && (
-              <div className="mb-6 grid grid-cols-2 gap-1 rounded-xl bg-[#f5f3fc] p-1" role="tablist">
-                {(['signin', 'signup'] as const).map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    role="tab"
-                    aria-selected={mode === m}
-                    onClick={() => switchMode(m)}
-                    className={`rounded-lg py-2.5 text-sm font-bold transition-all duration-200 ${
-                      mode === m
-                        ? 'bg-white text-[#6246c7] shadow-sm ring-1 ring-[#ece9f5]'
-                        : 'text-[#77728e] hover:text-[#6246c7]'
-                    }`}
-                  >
-                    {m === 'signin' ? 'Sign In' : 'Sign Up'}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {mode === 'signup' && (
-              <div className="mb-7">
-                <h2 className="text-2xl font-extrabold tracking-tight text-[#21194b]">
-                  Create your account
-                </h2>
-                <p className="mt-2 text-sm text-[#827d9c]">
-                  Start learning smarter — it only takes a minute.
-                </p>
-              </div>
-            )}
-
-            {(mode === 'confirm' || mode === 'forgot' || mode === 'sent' || mode === 'reset') && (
-              <div className="mb-7">
-                <span className="mb-4 grid h-11 w-11 place-items-center rounded-xl bg-[#f0edfc] text-[#6246c7]">
-                  {mode === 'sent' ? (
-                    <MailCheck className="h-5 w-5" strokeWidth={1.8} />
-                  ) : (
-                    <KeyRound className="h-5 w-5" strokeWidth={1.8} />
-                  )}
-                </span>
-                <h2 className="text-2xl font-extrabold tracking-tight text-[#21194b]">
-                  {cardHeadings[mode].title}
-                </h2>
-                <p className="mt-2 text-sm text-[#827d9c]">{cardHeadings[mode].sub}</p>
-              </div>
-            )}
-
-            {mode === 'sent' && (
-              <div className="space-y-5">
-                <div className="rounded-xl border border-[#e2ddf2] bg-[#f8f7fc] px-4 py-3.5 text-sm text-[#5e5877]">
-                  Open the email and click the reset link to choose a new password. It may
-                  take a minute to arrive — check your spam folder too.
-                </div>
-                <button
-                  type="button"
-                  onClick={() => switchMode('forgot')}
-                  className="text-xs font-bold text-[#6246c7] transition-colors hover:text-[#4c35a3]"
-                >
-                  Didn&apos;t get it? Resend
-                </button>
-                <button
-                  type="button"
-                  onClick={goBackToSignIn}
-                  className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#e2ddf2] bg-white text-sm font-bold text-[#4a4468] transition-colors hover:border-[#d8cff8] hover:text-[#6246c7]"
-                >
-                  <ArrowLeft className="h-4 w-4" strokeWidth={2} />
-                  Back to sign in
-                </button>
-              </div>
-            )}
-
-            {mode === 'confirm' && (
-              <div className="space-y-5">
-                <div className="rounded-xl border border-[#e2ddf2] bg-[#f8f7fc] px-4 py-3.5 text-sm text-[#5e5877]">
-                  We sent a verification link to <strong className="break-all">{email}</strong>.
-                  Open it to confirm your email, then sign in. Check your spam folder if it
-                  does not arrive.
-                </div>
-                <button
-                  type="button"
-                  disabled={!emailValid || submitting}
-                  onClick={() => void handleResendSignupConfirmation()}
-                  className="flex h-12 w-full items-center justify-center rounded-xl border border-[#e2ddf2] bg-white text-sm font-bold text-[#4a4468] transition-colors hover:border-[#d8cff8] hover:text-[#6246c7] disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {submitting ? 'Sending verification email...' : 'Resend verification email'}
-                </button>
-                <button
-                  type="button"
-                  onClick={goBackToSignIn}
-                  className="flex h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#6246c7] to-[#8068df] text-sm font-bold text-white"
-                >
-                  Back to sign in
-                </button>
-              </div>
-            )}
+            <div className="mb-7">
+              <h2 className="text-2xl font-extrabold tracking-tight text-[#21194b]">
+                Welcome to SkillAI
+              </h2>
+              <p className="mt-2 text-sm text-[#827d9c]">
+                Continue with Google or GitHub to access your learning space.
+              </p>
+            </div>
 
             {error && (
               <div
@@ -558,277 +310,39 @@ export default function LoginPage() {
                 <span>{error}</span>
               </div>
             )}
-            {notice && (
-              <div
-                role="status"
-                className="mb-5 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700"
+
+            <div className="mb-3 text-[10px] font-bold uppercase tracking-wider text-[#aaa5bc]">
+              Choose a sign-in method
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => void handleOAuth('google')}
+                disabled={submitting}
+                className="flex h-11 items-center justify-center gap-2.5 rounded-xl border border-[#e2ddf2] bg-white text-sm font-bold text-[#4a4468] transition-all duration-200 hover:border-[#d8cff8] hover:bg-[#f8f7fc] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2} />
-                <span>{notice}</span>
-              </div>
-            )}
-
-            {mode === 'forgot' && (
-              <form onSubmit={handleForgotSubmit} noValidate className="space-y-5">
-                <div>
-                  <label htmlFor="email" className="mb-1.5 block text-xs font-bold text-[#4a4468]">
-                    Email address
-                  </label>
-                  <div className="relative">
-                    <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a39eb3]" strokeWidth={1.8} />
-                    <input
-                      id="email"
-                      type="email"
-                      autoComplete="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@example.com"
-                      className={`h-12 w-full rounded-xl border bg-white pl-11 pr-4 text-sm text-[#21194b] placeholder:text-[#a39eb3] outline-none transition-colors duration-200 focus:border-[#8068df] focus:ring-4 focus:ring-[#8068df]/15 ${
-                        email && !emailValid ? 'border-rose-300' : 'border-[#e2ddf2]'
-                      }`}
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={!emailValid || submitting}
-                  className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#6246c7] to-[#8068df] text-sm font-bold text-white shadow-lg shadow-[#654ac333] transition-all duration-200 hover:shadow-xl hover:shadow-[#654ac344] hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
-                >
-                  {submitting ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" strokeWidth={2.2} />
-                      Sending reset link...
-                    </>
-                  ) : (
-                    'Send reset link'
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={goBackToSignIn}
-                  className="mx-auto flex items-center gap-1.5 text-xs font-bold text-[#6246c7] transition-colors hover:text-[#4c35a3]"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2} />
-                  Back to sign in
-                </button>
-              </form>
-            )}
-
-            {mode === 'reset' && (
-              <form onSubmit={handleResetSubmit} noValidate className="space-y-5">
-                <div>
-                  <label htmlFor="new-password" className="mb-1.5 block text-xs font-bold text-[#4a4468]">
-                    New password
-                  </label>
-                  <div className="relative">
-                    <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a39eb3]" strokeWidth={1.8} />
-                    <input
-                      id="new-password"
-                      type={showPassword ? 'text' : 'password'}
-                      autoComplete="new-password"
-                      required
-                      minLength={6}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="At least 6 characters"
-                      className="h-12 w-full rounded-xl border border-[#e2ddf2] bg-white pl-11 pr-12 text-sm text-[#21194b] placeholder:text-[#a39eb3] outline-none transition-colors duration-200 focus:border-[#8068df] focus:ring-4 focus:ring-[#8068df]/15"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((v) => !v)}
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-[#a39eb3] transition-colors hover:text-[#6246c7]"
-                    >
-                      {showPassword ? (
-                        <EyeOff className="h-4 w-4" strokeWidth={1.8} />
-                      ) : (
-                        <Eye className="h-4 w-4" strokeWidth={1.8} />
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={password.length < 6 || submitting}
-                  className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#6246c7] to-[#8068df] text-sm font-bold text-white shadow-lg shadow-[#654ac333] transition-all duration-200 hover:shadow-xl hover:shadow-[#654ac344] hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
-                >
-                  {submitting ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" strokeWidth={2.2} />
-                      Updating password...
-                    </>
-                  ) : (
-                    'Update password'
-                  )}
-                </button>
-              </form>
-            )}
-
-            {(mode === 'signin' || mode === 'signup') && (
-              <>
-                <form onSubmit={handleAuthSubmit} noValidate className="space-y-5">
-                  <div>
-                    <label htmlFor="email" className="mb-1.5 block text-xs font-bold text-[#4a4468]">
-                      Email address
-                    </label>
-                    <div className="relative">
-                      <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a39eb3]" strokeWidth={1.8} />
-                      <input
-                        id="email"
-                        type="email"
-                        autoComplete="email"
-                        required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="you@example.com"
-                        className={`h-12 w-full rounded-xl border bg-white pl-11 pr-4 text-sm text-[#21194b] placeholder:text-[#a39eb3] outline-none transition-colors duration-200 focus:border-[#8068df] focus:ring-4 focus:ring-[#8068df]/15 ${
-                          email && !emailValid ? 'border-rose-300' : 'border-[#e2ddf2]'
-                        }`}
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="mb-1.5 flex items-center justify-between">
-                      <label htmlFor="password" className="block text-xs font-bold text-[#4a4468]">
-                        Password
-                      </label>
-                      {mode === 'signup' && (
-                        <span className="text-[10px] font-semibold text-[#827d9c]">
-                          Minimum 6 characters
-                        </span>
-                      )}
-                    </div>
-                    <div className="relative">
-                      <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a39eb3]" strokeWidth={1.8} />
-                      <input
-                        id="password"
-                        type={showPassword ? 'text' : 'password'}
-                        autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-                        required
-                        minLength={6}
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Enter your password"
-                        className="h-12 w-full rounded-xl border border-[#e2ddf2] bg-white pl-11 pr-12 text-sm text-[#21194b] placeholder:text-[#a39eb3] outline-none transition-colors duration-200 focus:border-[#8068df] focus:ring-4 focus:ring-[#8068df]/15"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword((v) => !v)}
-                        aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-[#a39eb3] transition-colors hover:text-[#6246c7]"
-                      >
-                        {showPassword ? (
-                          <EyeOff className="h-4 w-4" strokeWidth={1.8} />
-                        ) : (
-                          <Eye className="h-4 w-4" strokeWidth={1.8} />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-
-                  {mode === 'signin' && (
-                    <div className="flex justify-end">
-                      <button
-                        type="button"
-                        onClick={() => switchMode('forgot')}
-                        className="text-xs font-bold text-[#6246c7] transition-colors hover:text-[#4c35a3]"
-                      >
-                        Forgot password?
-                      </button>
-                    </div>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={!authFormValid || submitting}
-                    className="group flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#6246c7] to-[#8068df] text-sm font-bold text-white shadow-lg shadow-[#654ac333] transition-all duration-200 hover:shadow-xl hover:shadow-[#654ac344] hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
-                  >
-                    {submitting && oauthProvider === null ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" strokeWidth={2.2} />
-                        {mode === 'signin' ? 'Signing in...' : 'Creating account...'}
-                      </>
-                    ) : (
-                      <>
-                        {mode === 'signin' ? 'Sign In' : 'Create Account'}
-                        <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={2.2} />
-                      </>
-                    )}
-                  </button>
-                </form>
-
-                <div className="my-6 flex items-center gap-3" aria-hidden="true">
-                  <span className="h-px flex-1 bg-[#ece9f5]" />
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#aaa5bc]">
-                    or continue with
-                  </span>
-                  <span className="h-px flex-1 bg-[#ece9f5]" />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => void handleOAuth('google')}
-                    disabled={submitting}
-                    className="flex h-11 items-center justify-center gap-2.5 rounded-xl border border-[#e2ddf2] bg-white text-sm font-bold text-[#4a4468] transition-all duration-200 hover:border-[#d8cff8] hover:bg-[#f8f7fc] disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {submitting && oauthProvider === 'google' ? (
-                      <Loader2 className="h-4 w-4 animate-spin text-[#6246c7]" strokeWidth={2.2} />
-                    ) : (
-                      <GoogleIcon />
-                    )}
-                    Google
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void handleOAuth('github')}
-                    disabled={submitting}
-                    className="flex h-11 items-center justify-center gap-2.5 rounded-xl border border-[#e2ddf2] bg-white text-sm font-bold text-[#4a4468] transition-all duration-200 hover:border-[#d8cff8] hover:bg-[#f8f7fc] disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {submitting && oauthProvider === 'github' ? (
-                      <Loader2 className="h-4 w-4 animate-spin text-[#6246c7]" strokeWidth={2.2} />
-                    ) : (
-                      <GitHubIcon />
-                    )}
-                    GitHub
-                  </button>
-                </div>
-              </>
-            )}
+                {submitting && oauthProvider === 'google' ? (
+                  <Loader2 className="h-4 w-4 animate-spin text-[#6246c7]" strokeWidth={2.2} />
+                ) : (
+                  <GoogleIcon />
+                )}
+                Google
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleOAuth('github')}
+                disabled={submitting}
+                className="flex h-11 items-center justify-center gap-2.5 rounded-xl border border-[#e2ddf2] bg-white text-sm font-bold text-[#4a4468] transition-all duration-200 hover:border-[#d8cff8] hover:bg-[#f8f7fc] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {submitting && oauthProvider === 'github' ? (
+                  <Loader2 className="h-4 w-4 animate-spin text-[#6246c7]" strokeWidth={2.2} />
+                ) : (
+                  <GitHubIcon />
+                )}
+                GitHub
+              </button>
+            </div>
           </div>
-
-          {showSocial && (
-            <p className="mt-6 text-center text-sm text-[#827d9c]">
-              {mode === 'signin' ? (
-                <>
-                  New to SkillAI?{' '}
-                  <button
-                    type="button"
-                    onClick={() => switchMode('signup')}
-                    className="font-bold text-[#6246c7] transition-colors hover:text-[#4c35a3]"
-                  >
-                    Create an account
-                  </button>
-                </>
-              ) : (
-                <>
-                  Already have an account?{' '}
-                  <button
-                    type="button"
-                    onClick={() => switchMode('signin')}
-                    className="font-bold text-[#6246c7] transition-colors hover:text-[#4c35a3]"
-                  >
-                    Sign in
-                  </button>
-                </>
-              )}
-            </p>
-          )}
 
           <p className="mt-10 hidden items-center justify-center gap-1.5 text-[11px] text-[#aaa5bc] sm:flex">
             <Sparkles className="h-3.5 w-3.5" strokeWidth={1.8} />

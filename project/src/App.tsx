@@ -1,10 +1,9 @@
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import LoginPage from '@/pages/LoginPage';
-import ResetPassword from '@/pages/ResetPassword';
 import Dashboard from '@/pages/Dashboard';
 
 function Gate() {
-  const { session, demoEmail, passwordRecovery, loading } = useAuth();
+  const { session, loading } = useAuth();
 
   if (loading) {
     return (
@@ -14,9 +13,7 @@ function Gate() {
     );
   }
 
-  if (session && passwordRecovery) return <ResetPassword />;
-
-  return session || demoEmail ? <Dashboard /> : <LoginPage />;
+  return session ? <Dashboard /> : <LoginPage />;
 }
 
 export default function App() {
