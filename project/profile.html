@@ -320,6 +320,7 @@ body.dark button:focus-visible,body.dark a:focus-visible{outline-color:#a995ff}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module">
 import { supabase, supabaseConfigured } from './src/lib/supabase.ts';
+import { getProviderAvatarUrl } from './src/lib/profile-avatar.ts';
 
 const SUPABASE_CONFIGURED = supabaseConfigured;
 const supabaseClient = supabaseConfigured ? supabase : null;
@@ -389,6 +390,7 @@ let profileData = {
 };
 let signInEmail = 'student@skillai.demo';
 let memberSinceLabel = 'Demo profile';
+let providerAvatarUrl = '';
 
 function normalizeSocialUrl(platform, value) {
   const trimmed = value.trim();
@@ -470,8 +472,14 @@ function applyProfileData() {
   [['avatarPhoto', 'avatarInitial'], ['profilePhoto', 'profileInitial']].forEach(([photoId, initialId]) => {
     const photo = $(photoId);
     const initialElement = $(initialId);
-    if (profileData.avatarDataUrl) {
-      photo.src = profileData.avatarDataUrl;
+    const avatarUrl = profileData.avatarDataUrl || providerAvatarUrl;
+    photo.referrerPolicy = 'no-referrer';
+    photo.onerror = () => {
+      photo.hidden = true;
+      initialElement.hidden = false;
+    };
+    if (avatarUrl) {
+      photo.src = avatarUrl;
       photo.hidden = false;
       initialElement.hidden = true;
     } else {
@@ -511,6 +519,7 @@ function saveProfile(nextProfile, feedbackId, successMessage) {
   }
 
   const user = session && session.user;
+  providerAvatarUrl = getProviderAvatarUrl(user);
   signInEmail = (user && user.email) || demoEmail || 'student@skillai.demo';
   const accountName = (user && user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name))
     || signInEmail.split('@')[0] || 'Student';
@@ -598,7 +607,7 @@ $('avatarInput').addEventListener('change', (event) => {
   event.target.value = '';
 });
 $('removeAvatarBtn').addEventListener('click', () => {
-  saveProfile({ ...profileData, avatarDataUrl: '' }, 'avatarFeedback', 'Profile photo removed.');
+  saveProfile({ ...profileData, avatarDataUrl: '' }, 'avatarFeedback', 'Custom photo removed.');
 });
 
 $('passwordForm').addEventListener('submit', async (event) => {

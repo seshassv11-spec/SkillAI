@@ -342,6 +342,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #b8aaf0;outline-offse
 
 <script type="module">
 import { supabase, supabaseConfigured } from './src/lib/supabase.ts';
+import { getProviderAvatarUrl } from './src/lib/profile-avatar.ts';
 
 /* =====================================================================
    The dashboard and sign-in app share the same configured Supabase client.
@@ -436,14 +437,20 @@ window.addEventListener('storage', (event) => {
     ? savedProfile.fullName.trim() : accountName;
   const avatarPhoto = typeof savedProfile.avatarDataUrl === 'string'
     && /^data:image\/(?:jpeg|png|webp);base64,/.test(savedProfile.avatarDataUrl)
-    ? savedProfile.avatarDataUrl : '';
+    ? savedProfile.avatarDataUrl : getProviderAvatarUrl(user);
   const pretty = name.charAt(0).toUpperCase() + name.slice(1);
   $('userName').textContent = pretty;
   $('welcomeTitle').textContent = 'Welcome back, ' + pretty + '!';
   $('avatarInitial').textContent = pretty.charAt(0).toUpperCase();
   $('avatarInitial').hidden = Boolean(avatarPhoto);
   $('avatarPhoto').hidden = !avatarPhoto;
+  $('avatarPhoto').referrerPolicy = 'no-referrer';
+  $('avatarPhoto').onerror = () => {
+    $('avatarPhoto').hidden = true;
+    $('avatarInitial').hidden = false;
+  };
   if (avatarPhoto) $('avatarPhoto').src = avatarPhoto;
+  else $('avatarPhoto').removeAttribute('src');
 
   $('loadingScreen').remove();
   $('app').classList.remove('hidden');
