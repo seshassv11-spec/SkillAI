@@ -54,6 +54,10 @@ function appRedirectUrl(): string {
   return `${window.location.origin}${window.location.pathname}`;
 }
 
+function dashboardRedirectUrl(): string {
+  return new URL('dashboard.html', window.location.href).toString();
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [demoEmail, setDemoEmail] = useState<string | null>(null);
@@ -92,6 +96,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       async signIn(email, password) {
         if (!supabaseConfigured) {
           setDemoEmail(email);
+          sessionStorage.setItem('skillai-demo-email', email);
           return { error: null };
         }
 
@@ -101,6 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       async signUp(email, password) {
         if (!supabaseConfigured) {
           setDemoEmail(email);
+          sessionStorage.setItem('skillai-demo-email', email);
           return { error: null };
         }
         const { error } = await supabase.auth.signUp({ email, password });
@@ -114,7 +120,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         const { error } = await supabase.auth.signInWithOAuth({
           provider,
-          options: { redirectTo: appRedirectUrl() },
+          options: { redirectTo: dashboardRedirectUrl() },
         });
         return { error: error ? friendlyError(error.message) : null };
       },
@@ -141,6 +147,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       async signOut() {
         if (supabaseConfigured) await supabase.auth.signOut();
         setDemoEmail(null);
+        sessionStorage.removeItem('skillai-demo-email');
       },
     }),
     [session, demoEmail, loading, passwordRecovery]

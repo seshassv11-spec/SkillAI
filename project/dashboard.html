@@ -8,19 +8,6 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..900&family=Outfit:wght@400..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link href="page-transitions.css" rel="stylesheet">
 <title>SkillAI | Learning Dashboard</title>
-<!-- Supabase library from a CDN — no install or build step needed -->
-<script async id="supabaseSdk" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-window.skillaiSupabaseReady = new Promise((resolve) => {
-  const sdk = document.getElementById('supabaseSdk');
-  if (window.supabase || !sdk) { resolve(); return; }
-  let timeoutId;
-  const finish = () => { window.clearTimeout(timeoutId); resolve(); };
-  timeoutId = window.setTimeout(finish, 6000);
-  sdk.addEventListener('load', finish, { once: true });
-  sdk.addEventListener('error', finish, { once: true });
-});
-</script>
 <style>
 :root{
   --ink:#21194b;--muted:#827d9c;--purple:#6246c7;--purple2:#8068df;
@@ -353,23 +340,15 @@ button:focus-visible,input:focus-visible{outline:3px solid #b8aaf0;outline-offse
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script>
-/* =====================================================================
-   SETUP — paste the same Supabase URL and anon key you used in the
-   login file (Supabase Dashboard → Settings → API)
-   ===================================================================== */
-const SUPABASE_URL = 'PASTE_YOUR_SUPABASE_URL_HERE';      // e.g. https://abcd1234.supabase.co
-const SUPABASE_ANON_KEY = 'PASTE_YOUR_ANON_KEY_HERE';     // the public "anon" key
+<script type="module">
+import { supabase, supabaseConfigured } from './src/lib/supabase.ts';
 
-const SUPABASE_CONFIGURED =
-  !SUPABASE_URL.startsWith('PASTE_') && !SUPABASE_ANON_KEY.startsWith('PASTE_');
-let supabaseClient = null;
+/* =====================================================================
+   The dashboard and sign-in app share the same configured Supabase client.
+   ===================================================================== */
+const SUPABASE_CONFIGURED = supabaseConfigured;
+const supabaseClient = supabaseConfigured ? supabase : null;
 async function getSupabaseClient() {
-  if (!SUPABASE_CONFIGURED) return null;
-  if (supabaseClient) return supabaseClient;
-  await window.skillaiSupabaseReady;
-  if (!window.supabase) return null;
-  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   return supabaseClient;
 }
 
@@ -432,7 +411,7 @@ window.addEventListener('storage', (event) => {
   const session = client ? (await client.auth.getSession()).data.session : null;
   const demoEmail = client ? null : sessionStorage.getItem('skillai-demo-email');
   if (!session && !demoEmail) {
-    window.location.replace('skillai-login.html');
+    window.location.replace('index.html');
     return;
   }
 
@@ -475,7 +454,7 @@ $('logoutBtn').addEventListener('click', async () => {
   sessionStorage.removeItem('skillai-demo-email');
   const client = await getSupabaseClient();
   if (client) await client.auth.signOut();
-  navigateWithTransition('skillai-login.html');
+  navigateWithTransition('index.html');
 });
 
 /* ===================== toast helper ===================== */
@@ -559,6 +538,6 @@ progressDonut.addEventListener('blur', () => {
   keyboardProgressSegment = -1;
 });
 </script>
-<script src="page-transitions.js"></script>
+<script type="module" src="page-transitions.js"></script>
 </body>
 </html>
