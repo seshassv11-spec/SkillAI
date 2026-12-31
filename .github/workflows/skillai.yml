@@ -1,0 +1,86 @@
+name: SkillAI
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install -r backend/requirements.txt
+          python -m unittest discover -s backend -v
+          docker compose config --quiet
+          bash -n deploy/release.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+        working-directory: project
+      - name: Build website
+        working-directory: project
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
+          ENABLED: ${{ vars.DEPLOY_ENABLED }}
+        run: |
+          if [[ "$ENABLED" == true ]]; then
+            : "${VITE_SUPABASE_URL:?Missing Supabase URL}"
+            : "${VITE_SUPABASE_ANON_KEY:?Missing public anon key}"
+            : "${VITE_TURNSTILE_SITE_KEY:?Missing Turnstile site key}"
+          fi
+          npm run build
+          test -s dist/ai-tutor.html
+      - name: Package release
+        run: |
+          tar -czf skillai.tar.gz compose.yaml deploy/default.conf backend/Dockerfile backend/.dockerignore backend/main.py backend/requirements.txt project/dist
+      - uses: actions/upload-artifact@v4
+        if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
+        with:
+          name: release
+          path: skillai.tar.gz
+          retention-days: 1
+
+  deploy:
+    needs: verify
+    if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    environment: production
+    concurrency: skillai-production
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+      - name: Deploy and verify
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USERNAME: ${{ secrets.DEPLOY_USER }}
+          KEY: ${{ secrets.DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -eu
+          : "${HOST:?}" "${USERNAME:?}" "${KEY:?}" "${KNOWN_HOSTS:?}"
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          remote="$USERNAME@$HOST"
+          opts=(-o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15)
+          scp "${opts[@]}" skillai.tar.gz "$remote:skillai-release.tar.gz"
+          ssh "${opts[@]}" "$remote" 'bash -se' < deploy/release.sh

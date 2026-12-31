@@ -1,5 +1,18 @@
 # Private SkillAI deployment
 
+## GitHub Actions
+
+Push to main or run SkillAI from the Actions tab. Tests and the frontend build run without deployment credentials. Leave DEPLOY_ENABLED unset until the server is ready.
+
+1. Prepare the VM and Docker as described below. The SSH user needs noninteractive sudo for Docker, which grants root-equivalent access. Use a dedicated deployment key and protect main. The runner needs SSH connectivity. A firewall allowing only your laptop will block hosted runners. Use a trusted private network connection or a runner with a trusted source address before enabling deployment. Keep the web and model ports private.
+2. Under Settings → Secrets and variables → Actions → Variables, add repository variables VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY and VITE_TURNSTILE_SITE_KEY from the local frontend configuration. These values are public in the built site. Never supply a service role key.
+3. Add Actions secrets DEPLOY_HOST (hostname only), DEPLOY_USER, DEPLOY_KEY (dedicated private SSH key), and DEPLOY_KNOWN_HOSTS (verified OpenSSH known_hosts entry for that hostname). Install the matching public key on the VM. Verify the host fingerprint using the server console. Prefer production environment secrets with deployment limited to main when available.
+4. Set the repository variable DEPLOY_ENABLED to true last. Run the workflow on main and inspect both jobs. Remove this variable to pause future deployments. Check your GitHub Actions usage allowance before enabling runs.
+
+The remote script uses the skillai Compose project to preserve the model volume. After successful checks, ~/skillai/current points to the release. Use that directory with sudo docker compose -p skillai for maintenance. Releases are retained for manual recovery. Monitor disk space and remove obsolete release directories only after checking the active mounts. Failed health checks do not automatically roll back. Use the tunnel below to access the site.
+
+## VM setup and manual deployment
+
 Use an Ubuntu VM with Docker Engine and the Compose v2 plugin. For Oracle Always Free, check remaining allowances in the home region before provisioning. Choose an eligible A1 shape with up to 2 OCPUs and 12 GB total, a default boot disk and no paid extras. Stop if the console shows a charge. Allow SSH only from your IP. Keep application ports closed.
 
 Install Docker following https://docs.docker.com/engine/install/ubuntu/ and enable startup with `sudo systemctl enable --now docker`.
