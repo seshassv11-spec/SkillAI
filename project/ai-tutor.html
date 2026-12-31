@@ -107,7 +107,34 @@ a,a:hover,a:focus,a:active{text-decoration:none}
 .user-row{justify-content:flex-end}
 .message-avatar{width:30px;height:30px;border-radius:10px;background:#eae4fc;color:var(--purple);display:grid;place-items:center;font-size:13px;flex:none}
 .bot-message,.user-message{font-size:13px;line-height:1.6;padding:11px 14px;max-width:min(78%,680px);white-space:pre-wrap;overflow-wrap:anywhere}
-.bot-message{color:#514b67;background:#fff;border:1px solid #eeeaf7;border-radius:0 12px 12px 12px}
+.bot-message{color:#514b67;background:#fff;border:1px solid #eeeaf7;border-radius:0 12px 12px 12px;white-space:normal}
+.bot-message>:first-child{margin-top:0}
+.bot-message>:last-child{margin-bottom:0}
+.bot-message p{margin:0 0 8px}
+.bot-message h1,.bot-message h2,.bot-message h3,.bot-message h4,.bot-message h5,.bot-message h6{margin:12px 0 6px;line-height:1.35}
+.bot-message ul,.bot-message ol{margin:6px 0;padding-left:22px}
+.bot-message li>p{margin:0}
+.bot-message li+li{margin-top:3px}
+.message-enter{animation:tutor-message-enter .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes tutor-message-enter{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+.bot-message code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#f0edfc;border-radius:4px;padding:2px 4px;font-size:.92em;white-space:pre-wrap}
+.bot-message pre{max-width:100%;overflow:auto;padding:10px;border-radius:8px;background:#f5f3fa;white-space:pre}
+.bot-message pre code{padding:0;background:transparent;white-space:pre}
+.bot-message blockquote{margin:8px 0;padding-left:10px;border-left:3px solid #c7b9f4;color:#70698a}
+.bot-message table{display:block;max-width:100%;overflow:auto;border-collapse:collapse}
+.bot-message th,.bot-message td{padding:5px 8px;border:1px solid var(--line);text-align:left}
+.bot-message--loading{width:min(280px,100%)}
+.loading-copy{display:flex;align-items:center}
+.loading-skeleton{display:grid;gap:7px;margin-top:12px}
+.loading-skeleton span{height:6px;border-radius:999px;background:linear-gradient(100deg,#eeeaf7 25%,#ded7f1 45%,#eeeaf7 65%);background-size:220% 100%;animation:tutor-shimmer 1.35s ease-in-out infinite}
+.loading-skeleton span:nth-child(2){width:76%;animation-delay:.12s}
+.loading-skeleton span:nth-child(3){width:52%;animation-delay:.24s}
+@keyframes tutor-shimmer{to{background-position:-220% 0}}
+.typing-indicator{display:inline-flex;align-items:center;gap:4px;margin-right:6px}
+.typing-indicator span{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.5;animation:typing-bounce 1.1s ease-in-out infinite}
+.typing-indicator span:nth-child(2){animation-delay:.15s}
+.typing-indicator span:nth-child(3){animation-delay:.3s}
+@keyframes typing-bounce{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-3px);opacity:1}}
 .user-message{color:#fff;background:linear-gradient(105deg,#6246c7,#8068df);border-radius:12px 0 12px 12px}
 .composer-wrap{padding:14px clamp(16px,5vw,56px) 12px;border-top:1px solid var(--line);background:#fff}
 .chat-form{display:flex;align-items:flex-end;gap:10px;border:1px solid #e6e1f1;border-radius:13px;padding:8px 9px 8px 14px;background:#fff}
@@ -135,6 +162,9 @@ body.dark .profile-menu button.menu-logout:hover{background:#492b3c;color:#ffabb
 body.dark .avatar,.dark .tutor-avatar,.dark .message-avatar,.dark .welcome-symbol{background:#403663;color:#d6caff}
 body.dark .chat-body{background:#1d1a30}
 body.dark .bot-message{background:#2b2642;border-color:#40375e;color:#e2ddf1}
+body.dark .bot-message code{background:#403663}
+body.dark .bot-message pre{background:#211d35}
+body.dark .loading-skeleton span{background-image:linear-gradient(100deg,#403663 25%,#514875 45%,#403663 65%)}
 body.dark .prompt-button{background:#242039;border-color:#3a3452;color:var(--ink)}
 body.dark .prompt-button:hover{background:#352d54;border-color:#51496e}
 body.dark .new-chat{background:#2b2642;border-color:#40375e;color:#d6caff}
@@ -145,7 +175,7 @@ body.dark .toast{background:#eeeafc;color:#21194b}
 @media(max-width:1150px){.app{grid-template-columns:205px minmax(0,1fr)}.main{padding:20px}}
 @media(max-width:900px){.app{grid-template-columns:72px minmax(0,1fr)}.sidebar{padding:20px 9px}.brand{justify-content:center;padding:0 0 28px}.brand-name,.brand-sub,.nav-label,.nav-text{display:none}.nav-item{justify-content:center;padding:12px 0}.main{padding:18px}}
 @media(max-width:620px){.main{padding:14px}.user-meta{display:none}.page-heading{align-items:flex-start}.online{padding-top:7px}.tutor-card{height:calc(100vh - 190px);min-height:420px}.chat-header{padding:13px}.chat-body{padding:16px}.prompt-grid{grid-template-columns:1fr}.bot-message,.user-message{max-width:88%}.composer-wrap{padding:12px 12px 10px}}
-@media(prefers-reduced-motion:reduce){.theme-switch,.theme-symbol,.theme-knob,.nav-item,.prompt-button,.send-button,.new-chat{transition:none}}
+@media(prefers-reduced-motion:reduce){.theme-switch,.theme-symbol,.theme-knob,.nav-item,.prompt-button,.send-button,.new-chat{transition:none}.typing-indicator span,.loading-skeleton span{animation:none}.message-enter{animation:none}}
 </style>
 </head>
 <body>
@@ -192,7 +222,7 @@ body.dark .toast{background:#eeeafc;color:#21194b}
         <div class="welcome-state" id="welcomeState">
           <div class="welcome-symbol" aria-hidden="true">&#10022;</div>
           <h2>What would you like to learn?</h2>
-          <p>Choose a starter question or type your own. Tutor replies are demo responses until an AI service is connected.</p>
+          <p>Choose a starter question or type your own to get help from the AI tutor.</p>
           <div class="prompt-grid">
             <button class="prompt-button" type="button" data-prompt="Explain data structures in simple terms">Explain data structures in simple terms</button>
             <button class="prompt-button" type="button" data-prompt="Help me understand time complexity">Help me understand time complexity</button>
@@ -206,13 +236,15 @@ body.dark .toast{background:#eeeafc;color:#21194b}
           <textarea id="questionInput" rows="1" placeholder="Ask your tutor a question..." aria-label="Ask your tutor a question"></textarea>
           <button class="send-button" id="sendButton" aria-label="Send question" type="submit">&#10148;</button>
         </form>
-        <p class="chat-note">SkillAI Tutor preview · Replies are sample text and are not generated by an AI service yet.</p>
+        <p class="chat-note">SkillAI Tutor · AI responses may need verification.</p>
       </div>
     </section>
   </main>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module">
+import DOMPurify from 'dompurify';
+import { marked } from 'marked';
 import { supabase, supabaseConfigured } from './src/lib/supabase.ts';
 import { getProviderAvatarUrl } from './src/lib/profile-avatar.ts';
 
@@ -346,6 +378,7 @@ const chatBody = $('chatBody');
 const welcomeState = $('welcomeState');
 const questionInput = $('questionInput');
 const sendButton = $('sendButton');
+let activeRequest = null;
 const initialQuestion = new URLSearchParams(window.location.search).get('q')?.trim();
 if (initialQuestion) {
   questionInput.value = initialQuestion;
@@ -353,11 +386,11 @@ if (initialQuestion) {
   questionInput.style.height = Math.min(questionInput.scrollHeight, 130) + 'px';
   questionInput.focus({ preventScroll: true });
 }
-let replyTimer = 0;
-function addBubble(text, who) {
+function addBubble(text, who, options = {}) {
   const row = document.createElement('div');
   row.className = who === 'user' ? 'user-row' : 'bot-row';
   if (who === 'bot') {
+    row.classList.add('message-enter');
     const avatar = document.createElement('div');
     avatar.className = 'message-avatar';
     avatar.setAttribute('aria-hidden', 'true');
@@ -366,12 +399,25 @@ function addBubble(text, who) {
   }
   const message = document.createElement('div');
   message.className = who === 'user' ? 'user-message' : 'bot-message';
-  message.textContent = text;
+  if (options.loading) {
+    message.classList.add('bot-message--loading');
+    message.setAttribute('role', 'status');
+    message.setAttribute('aria-label', 'Tutor is thinking');
+    message.innerHTML = '<span class="loading-copy"><span class="typing-indicator" aria-hidden="true"><span></span><span></span><span></span></span>Thinking...</span><span class="loading-skeleton" aria-hidden="true"><span></span><span></span><span></span></span>';
+  } else if (options.markdown) {
+    message.innerHTML = DOMPurify.sanitize(marked.parse(text, { async: false }), {
+      USE_PROFILES: { html: true },
+    });
+  } else {
+    message.textContent = text;
+  }
+  if (options.error) message.setAttribute('role', 'alert');
   row.appendChild(message);
   chatBody.appendChild(row);
   chatBody.scrollTop = chatBody.scrollHeight;
+  return row;
 }
-function submitQuestion() {
+async function submitQuestion() {
   const question = questionInput.value.trim();
   if (!question || sendButton.disabled) return;
   welcomeState.hidden = true;
@@ -379,12 +425,44 @@ function submitQuestion() {
   questionInput.value = '';
   questionInput.style.height = 'auto';
   sendButton.disabled = true;
-  replyTimer = window.setTimeout(() => {
-    addBubble('Great question! I can break "' + question + '" down step by step. This is a sample response until an AI service is connected.', 'bot');
-    sendButton.disabled = false;
-    replyTimer = 0;
-    questionInput.focus();
-  }, 650);
+  const controller = new AbortController();
+  activeRequest = controller;
+  const loadingBubble = addBubble('', 'bot', { loading: true });
+
+  try {
+    const response = await fetch('http://127.0.0.1:8000/api/tutor', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question }),
+      signal: controller.signal,
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok) {
+      const detail = data && typeof data.detail === 'string'
+        ? data.detail
+        : 'The tutor service returned an error.';
+      throw new Error(detail);
+    }
+    if (!data || typeof data.answer !== 'string') {
+      throw new Error('The tutor service returned an invalid answer.');
+    }
+    if (activeRequest !== controller) return;
+    loadingBubble.remove();
+    addBubble(data.answer, 'bot', { markdown: true });
+  } catch (error) {
+    if (controller.signal.aborted || activeRequest !== controller) return;
+    loadingBubble.remove();
+    const message = error instanceof TypeError
+      ? 'Could not connect to SkillAI Tutor. Make sure the backend is running at 127.0.0.1:8000.'
+      : error instanceof Error ? error.message : 'Something went wrong while contacting the tutor.';
+    addBubble(message, 'bot', { error: true });
+  } finally {
+    if (activeRequest === controller) {
+      activeRequest = null;
+      sendButton.disabled = false;
+      questionInput.focus();
+    }
+  }
 }
 $('chatForm').addEventListener('submit', (event) => {
   event.preventDefault();
@@ -407,8 +485,10 @@ document.querySelectorAll('[data-prompt]').forEach((button) => {
   });
 });
 $('newChatBtn').addEventListener('click', () => {
-  if (replyTimer) window.clearTimeout(replyTimer);
-  replyTimer = 0;
+  if (activeRequest) {
+    activeRequest.abort();
+    activeRequest = null;
+  }
   sendButton.disabled = false;
   chatBody.replaceChildren(welcomeState);
   welcomeState.hidden = false;
