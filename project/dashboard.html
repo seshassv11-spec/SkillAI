@@ -375,7 +375,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #b8aaf0;outline-offse
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script type="module">
-import { supabase, supabaseConfigured } from './src/lib/supabase.ts';
+import { supabase, supabaseConfigured, onGitHubPages } from './src/lib/supabase.ts';
 import { getProviderAvatarUrl } from './src/lib/profile-avatar.ts';
 import { initializeDashboardSearch } from './src/lib/dashboard-search.ts';
 
@@ -454,8 +454,8 @@ window.addEventListener('storage', (event) => {
     return;
   }
   const session = client ? (await client.auth.getSession()).data.session : null;
-  const demoEmail = client ? null : sessionStorage.getItem('skillai-demo-email');
-  if (!session && !demoEmail) {
+  if (!session || (onGitHubPages && !['google', 'github'].includes(session.user.app_metadata.provider))) {
+    if (session) await client.auth.signOut({ scope: 'local' });
     window.location.replace('index.html');
     return;
   }
@@ -463,7 +463,7 @@ window.addEventListener('storage', (event) => {
   // Personalize the page with the signed-in user's name
   const user = session && session.user;
   const accountName = (user && user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name))
-    || (user && user.email ? user.email.split('@')[0] : demoEmail ? demoEmail.split('@')[0] : 'Student');
+    || (user && user.email ? user.email.split('@')[0] : 'Student');
   let savedProfile = {};
   try {
     const rawProfile = localStorage.getItem('skillai-profile-data');
@@ -502,7 +502,6 @@ window.addEventListener('storage', (event) => {
 
 /* ===================== log out ===================== */
 $('logoutBtn').addEventListener('click', async () => {
-  sessionStorage.removeItem('skillai-demo-email');
   const client = await getSupabaseClient();
   if (client) await client.auth.signOut();
   navigateWithTransition('index.html');

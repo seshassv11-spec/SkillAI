@@ -235,7 +235,7 @@ body.dark button:focus-visible,body.dark a:focus-visible{outline-color:#a995ff}
       </div>
       <div class="profile-banner-copy">
         <h2 id="profileName">Student</h2>
-        <p id="profileEmail">student@skillai.demo</p>
+        <p id="profileEmail"></p>
       </div>
       <div class="photo-actions">
         <input id="avatarInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
@@ -243,7 +243,7 @@ body.dark button:focus-visible,body.dark a:focus-visible{outline-color:#a995ff}
         <button type="button" id="removeAvatarBtn">Remove photo</button>
         <p class="form-feedback" id="avatarFeedback" role="status" aria-live="polite"></p>
       </div>
-      <span class="profile-badge" id="accountStatus">Demo profile</span>
+      <span class="profile-badge" id="accountStatus">Unavailable</span>
     </section>
     <div class="profile-grid">
       <section class="panel" aria-labelledby="accountDetailsTitle">
@@ -260,7 +260,7 @@ body.dark button:focus-visible,body.dark a:focus-visible{outline-color:#a995ff}
           <p class="field-note">Saved only in this browser. Changing this contact email does not change your sign-in email.</p>
           <div class="security-row">
             <span class="security-label">Member since</span>
-            <span class="security-value" id="memberSince">Demo profile</span>
+            <span class="security-value" id="memberSince">Unavailable</span>
           </div>
           <div class="form-actions"><button class="primary-button" type="submit">Save personal details</button></div>
           <p class="form-feedback" id="detailsFeedback" role="status" aria-live="polite"></p>
@@ -301,7 +301,7 @@ body.dark button:focus-visible,body.dark a:focus-visible{outline-color:#a995ff}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module">
-import { supabase, supabaseConfigured } from './src/lib/supabase.ts';
+import { supabase, supabaseConfigured, onGitHubPages } from './src/lib/supabase.ts';
 import { getProviderAvatarUrl } from './src/lib/profile-avatar.ts';
 
 const SUPABASE_CONFIGURED = supabaseConfigured;
@@ -373,12 +373,12 @@ const SOCIAL_PLATFORMS = [
 ];
 let profileData = {
   fullName: 'Student',
-  contactEmail: 'student@skillai.demo',
+  contactEmail: '',
   socialLinks: { github: '', linkedin: '', instagram: '' },
   avatarDataUrl: '',
 };
-let signInEmail = 'student@skillai.demo';
-let memberSinceLabel = 'Demo profile';
+let signInEmail = '';
+let memberSinceLabel = 'Unavailable';
 let providerAvatarUrl = '';
 
 function normalizeSocialUrl(platform, value) {
@@ -451,8 +451,8 @@ function applyProfileData() {
   });
   $('memberSince').textContent = memberSinceLabel;
   $('signInEmail').textContent = signInEmail;
-  $('accountStatus').textContent = SUPABASE_CONFIGURED ? 'Signed-in account' : 'Demo profile';
-  $('securityStatus').textContent = SUPABASE_CONFIGURED ? 'Connected account' : 'Demo account';
+  $('accountStatus').textContent = SUPABASE_CONFIGURED ? 'Signed-in account' : 'Unavailable';
+  $('securityStatus').textContent = SUPABASE_CONFIGURED ? 'Connected account' : 'Unavailable';
   renderConnectedAccounts(profileData.socialLinks);
 
   const initial = profileData.fullName.charAt(0).toUpperCase() || 'S';
@@ -501,20 +501,20 @@ function saveProfile(nextProfile, feedbackId, successMessage) {
     return;
   }
   const session = client ? (await client.auth.getSession()).data.session : null;
-  const demoEmail = client ? null : sessionStorage.getItem('skillai-demo-email');
-  if (!session && !demoEmail) {
+  if (!session || (onGitHubPages && !['google', 'github'].includes(session.user.app_metadata.provider))) {
+    if (session) await client.auth.signOut({ scope: 'local' });
     window.location.replace('index.html');
     return;
   }
 
   const user = session && session.user;
   providerAvatarUrl = getProviderAvatarUrl(user);
-  signInEmail = (user && user.email) || demoEmail || 'student@skillai.demo';
+  signInEmail = (user && user.email) || '';
   const accountName = (user && user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name))
     || signInEmail.split('@')[0] || 'Student';
   memberSinceLabel = user && user.created_at
     ? new Date(user.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })
-    : 'Demo profile';
+    : 'Unavailable';
   const stored = readStoredProfile();
   const storedSocialLinks = stored.socialLinks && typeof stored.socialLinks === 'object' && !Array.isArray(stored.socialLinks)
     ? stored.socialLinks : {};
@@ -598,7 +598,6 @@ $('removeAvatarBtn').addEventListener('click', () => {
 });
 
 async function logOut() {
-  sessionStorage.removeItem('skillai-demo-email');
   const client = await getSupabaseClient();
   if (client) await client.auth.signOut();
   navigateWithTransition('index.html');

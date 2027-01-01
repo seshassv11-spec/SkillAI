@@ -1,9 +1,8 @@
-param([ValidateSet('start','stop','link')][string]$Action='start')
+param([ValidateSet('start','stop','publish')][string]$Action='start')
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 $dir=Join-Path $root '.venv\live'
 $state=Join-Path $dir 'session.json'
-$invite=Join-Path $dir 'invite.txt'
 function Stop-SkillAITutor {
     if (Test-Path $state) {
         foreach ($item in (Get-Content $state -Raw | ConvertFrom-Json)) {
@@ -14,7 +13,7 @@ function Stop-SkillAITutor {
         }
         Remove-Item -LiteralPath $state
     }
-    foreach ($file in @($invite,"$dir\token")) {
+    foreach ($file in @("$dir\invite.txt","$dir\token")) {
         if (Test-Path $file) { Remove-Item -LiteralPath $file }
     }
 }
@@ -47,7 +46,16 @@ if ($Action -eq 'start') {
 }
 $match=[regex]::Match((Get-Content "$dir\tunnel.log" -Raw),'https://([a-z0-9-]+)\.trycloudflare.com')
 if (!$match.Success) { throw 'No active tunnel URL.' }
-$token=Get-Content "$dir\token" -Raw
-$url="https://seshassv11-spec.github.io/SkillAI/dashboard.html#invite=$($match.Groups[1].Value).$token"
-Set-Content $invite $url -Encoding ascii
-Write-Output "Private invitation saved in $invite"
+$pages=Join-Path $dir 'publish'
+$remote=git -C $root remote get-url origin
+if (!(Test-Path "$pages\.git")) { throw 'Missing GitHub Pages checkout.' }
+@{host=$match.Groups[1].Value} | ConvertTo-Json -Compress | Set-Content "$pages\tutor.json" -Encoding ascii
+git -C $pages add -- tutor.json
+git -C $pages diff --cached --quiet -- tutor.json
+if ($LASTEXITCODE -eq 1) {
+    git -C $pages -c user.name=SkillAI -c user.email=seshassv11-spec@users.noreply.github.com commit -m "Update live tutor endpoint" -- tutor.json
+    if ($LASTEXITCODE) { throw 'Could not update tutor endpoint.' }
+}
+git -C $pages push $remote HEAD:refs/heads/gh-pages
+if ($LASTEXITCODE) { throw 'Could not publish tutor endpoint.' }
+Write-Output 'SkillAI: https://seshassv11-spec.github.io/SkillAI/'

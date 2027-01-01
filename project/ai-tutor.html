@@ -245,7 +245,7 @@ body.dark .toast{background:#eeeafc;color:#21194b}
 <script type="module">
 import DOMPurify from 'dompurify';
 import { marked } from 'marked';
-import { supabase, supabaseConfigured, pagesDemo, tutorInvite } from './src/lib/supabase.ts';
+import { supabase, supabaseConfigured, onGitHubPages } from './src/lib/supabase.ts';
 import { getProviderAvatarUrl } from './src/lib/profile-avatar.ts';
 
 const SUPABASE_CONFIGURED = supabaseConfigured;
@@ -254,11 +254,7 @@ async function getSupabaseClient() {
   return supabaseClient;
 }
 const $ = (id) => document.getElementById(id);
-if (pagesDemo) {
-  document.querySelector('.chat-note').textContent = tutorInvite
-    ? 'Live demo · Questions go to the invitation host’s computer. Keep personal details private.'
-    : 'Live AI requires a private invitation link from the host.';
-}
+
 document.querySelectorAll('.nav-item').forEach((item) => {
   const label = item.querySelector('.nav-text');
   const text = label && label.textContent ? label.textContent.trim() : '';
@@ -327,14 +323,14 @@ window.addEventListener('storage', (event) => {
     return;
   }
   const session = client ? (await client.auth.getSession()).data.session : null;
-  const demoEmail = client ? null : sessionStorage.getItem('skillai-demo-email');
-  if (!session && !demoEmail) {
+  if (!session || (onGitHubPages && !['google', 'github'].includes(session.user.app_metadata.provider))) {
+    if (session) await client.auth.signOut({ scope: 'local' });
     window.location.replace('index.html');
     return;
   }
   const user = session && session.user;
   const accountName = (user && user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name))
-    || (user && user.email ? user.email.split('@')[0] : demoEmail ? demoEmail.split('@')[0] : 'Student');
+    || (user && user.email ? user.email.split('@')[0] : 'Student');
   let savedProfile = {};
   try {
     const rawProfile = localStorage.getItem('skillai-profile-data');
@@ -370,7 +366,6 @@ window.addEventListener('storage', (event) => {
 })();
 
 $('logoutBtn').addEventListener('click', async () => {
-  sessionStorage.removeItem('skillai-demo-email');
   const client = await getSupabaseClient();
   if (client) await client.auth.signOut();
   navigateWithTransition('index.html');
@@ -437,11 +432,14 @@ async function submitQuestion() {
   try {
     let endpoint = import.meta.env.DEV ? 'http://127.0.0.1:8000/api/tutor' : '/api/tutor';
     const headers = { 'Content-Type': 'application/json' };
-    if (pagesDemo) {
-      const match = /^([a-z0-9-]{1,63})\.([\w-]{43})$/.exec(tutorInvite || '');
-      if (!match) throw new Error('Open a private SkillAI invitation link to use the live tutor.');
-      endpoint = 'https://' + match[1] + '.trycloudflare.com/api/tutor';
-      headers.Authorization = 'Bearer ' + match[2];
+    if (onGitHubPages) {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error('Please sign in again.');
+      const config = await fetch('./tutor.json', { cache: 'no-store', redirect: 'error', signal: controller.signal });
+      const { host } = await config.json();
+      if (!/^[a-z0-9-]{1,63}$/.test(host)) throw new Error('Tutor is offline.');
+      endpoint = 'https://' + host + '.trycloudflare.com/api/tutor';
+      headers.Authorization = 'Bearer ' + session.access_token;
     }
     const response = await fetch(endpoint, {
       method: 'POST',
