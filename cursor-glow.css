@@ -1,0 +1,53 @@
+body {
+  isolation: isolate;
+}
+
+.brand-mark-link {
+  display: block;
+  flex: none;
+  color: inherit;
+  text-decoration: none;
+}
+
+.app,
+#root {
+  position: relative;
+  z-index: 1;
+}
+
+.cursor-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s ease;
+}
+
+.cursor-glow.is-visible {
+  opacity: 1;
+}
+
+.cursor-glow::before {
+  content: "";
+  position: absolute;
+  left: var(--cursor-glow-x, 50vw);
+  top: var(--cursor-glow-y, 50vh);
+  width: 480px;
+  height: 480px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(128, 104, 223, .14), rgba(128, 104, 223, .06) 34%, transparent 72%);
+  transform: translate(-50%, -50%);
+  transition: left .14s ease-out, top .14s ease-out;
+}
+
+body.dark .cursor-glow::before {
+  background: radial-gradient(circle, rgba(194, 179, 255, .16), rgba(128, 104, 223, .08) 34%, transparent 72%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-glow,
+  .cursor-glow::before {
+    transition: none;
+  }
+}

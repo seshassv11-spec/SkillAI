@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/png" href="/SkillAI/skillai-panda-favicon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..900&family=Outfit:wght@400..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="/SkillAI/cursor-glow.css" rel="stylesheet">
+<title>SkillAI - My Learnings</title>
+<style>
+:root{
+  --ink:#21194b;--muted:#827d9c;--purple:#6246c7;--purple2:#8068df;
+  --line:#ece9f5;--shadow:0 8px 26px rgba(42,29,91,.055);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:"DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#f7f6fb}
+h1,h2,h3,.brand-name{font-family:"Outfit",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,a{font:inherit}
+button{cursor:pointer}
+a,a:hover,a:focus,a:active{color:inherit;text-decoration:none}
+.app{min-height:100vh;display:grid;grid-template-columns:238px minmax(0,1fr)}
+.app[hidden]{display:none}
+.loading-screen{min-height:100vh;display:grid;place-items:center}
+.loading-ring{width:40px;height:40px;border-radius:50%;border:4px solid #e2ddf2;border-top-color:var(--purple);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sidebar{background:#fff;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;min-height:100vh}
+.brand{display:flex;align-items:center;gap:11px;padding:0 10px 30px}
+.brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#7459dc,#5035b3);display:grid;place-items:center;color:#fff;font-weight:800;font-size:19px;box-shadow:0 5px 12px #654ac344;overflow:visible;position:relative;perspective:120px;transform-style:preserve-3d;z-index:0}
+.brand-mark:hover{z-index:4}
+.brand-mark .panda-logo{width:100%;height:100%;display:block;overflow:visible;transform-origin:50% 72%;filter:drop-shadow(0 1px 1px rgba(20,15,40,.16))}
+.brand-mark:hover .panda-logo{animation:panda-pop 2.1s cubic-bezier(.36,.07,.19,.97) infinite;filter:drop-shadow(0 5px 3px rgba(20,15,40,.32))}
+.brand-mark .panda-eye-open,.brand-mark .panda-wink{transition:opacity .12s ease}
+.brand-mark .panda-wink{opacity:0}
+.brand-mark:hover .panda-eye-open--right{animation:panda-eye-blink 2.1s ease-in-out infinite}
+.brand-mark:hover .panda-wink--right{animation:panda-wink-blink 2.1s ease-in-out infinite}
+.brand-mark .panda-tassel{transform-box:fill-box;transform-origin:50% 0}
+.brand-mark:hover .panda-tassel{animation:panda-tassel-shake 2.1s ease-in-out infinite}
+@keyframes panda-pop{0%,30%,100%{transform:translate3d(0,0,0) scale(1) rotate(0)}8%{transform:translate3d(0,-2px,5px) scale(1.13) rotate(-4deg)}16%{transform:translate3d(0,-3px,8px) scale(1.17) rotate(1deg)}24%{transform:translate3d(0,-1px,4px) scale(1.1) rotate(3deg)}}
+@keyframes panda-tassel-shake{0%,30%,100%{transform:rotate(0)}8%{transform:rotate(-18deg)}16%{transform:rotate(14deg)}24%{transform:rotate(-8deg)}}
+@keyframes panda-eye-blink{0%,14%,28%,100%{opacity:1}18%,24%{opacity:0}}
+@keyframes panda-wink-blink{0%,14%,28%,100%{opacity:0}18%,24%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.brand-mark .panda-eye-open,.brand-mark .panda-wink{transition:none}.brand-mark:hover .panda-logo,.brand-mark:hover .panda-tassel,.brand-mark:hover .panda-eye-open--right,.brand-mark:hover .panda-wink--right{animation:none}}
+.brand-name{font-weight:800;font-size:19px;letter-spacing:-.5px;color:inherit;text-decoration:none}
+.brand-sub{font-size:10px;color:var(--muted);margin-top:2px;letter-spacing:.3px}
+.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:#aaa5bc;padding:0 12px 10px}
+.nav{display:grid;gap:5px}
+.nav-item{border:0;background:transparent;color:#77728e;display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;text-align:left;font-size:13px;font-weight:600;transition:.18s}
+.nav-icon{width:18px;height:18px;flex:none;color:var(--purple)}
+.nav-item:hover{background:#f7f5fd;color:var(--purple)}
+.nav-item.active{background:#f0edfc;color:var(--purple);font-weight:750}
+@media(max-width:900px){
+  .sidebar{position:relative;z-index:10}
+  .nav-item[data-tooltip]{position:relative}
+  .nav-item[data-tooltip]::after{content:attr(data-tooltip);position:absolute;left:calc(100% + 10px);top:50%;z-index:100;transform:translateY(-50%) translateX(-4px);padding:7px 10px;border-radius:7px;background:#28204f;color:#fff;font-size:11px;font-weight:650;line-height:1.2;white-space:nowrap;box-shadow:0 6px 18px rgba(27,20,60,.22);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .14s,transform .14s,visibility .14s}
+  .nav-item[data-tooltip]:hover::after,.nav-item[data-tooltip]:focus-visible::after{opacity:1;visibility:visible;transform:translateY(-50%)}
+}
+.main{min-width:0;padding:24px 30px 30px;max-width:1700px;width:100%;margin:0 auto}
+.topbar{height:44px;display:flex;align-items:center;justify-content:flex-end;gap:14px;margin-bottom:28px}
+.topbar-actions{display:flex;align-items:center;gap:14px}
+.user{display:flex;align-items:center;gap:9px}
+.user-menu{position:relative}
+.user-trigger{margin:-4px;padding:4px;border:0;border-radius:10px;background:transparent;color:inherit;text-align:left;transition:background .16s}
+.user-trigger:hover{background:#f7f5fd}
+.profile-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:30;min-width:150px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(42,29,91,.14)}
+.profile-menu[hidden]{display:none}
+.profile-menu button{width:100%;border:0;border-radius:7px;background:transparent;color:var(--ink);padding:9px 10px;text-align:left;font-size:12px;font-weight:650}
+.profile-menu button:hover{background:#f7f5fd;color:var(--purple)}
+.profile-menu button.menu-logout{color:#a44959}
+.profile-menu button.menu-logout:hover{background:#fff2f3;color:#b42338}
+.avatar{width:34px;height:34px;border-radius:50%;background:#e9e3fb;color:#6246c7;display:grid;place-items:center;font-weight:750;font-size:12px;overflow:hidden}
+.avatar-photo{width:100%;height:100%;-o-object-fit:cover;object-fit:cover}
+.avatar-initial[hidden],.avatar-photo[hidden]{display:none}
+.user-name{font-size:12px;font-weight:700}
+.theme-switch{width:68px;height:36px;flex:none;position:relative;display:flex;align-items:center;justify-content:space-between;padding:0 9px;border:1px solid #e7e1f5;border-radius:999px;background:linear-gradient(135deg,#fff8d9,#f0eaff);color:#7661b8;box-shadow:inset 0 1px 3px rgba(47,31,93,.08);transition:background .3s,border-color .3s;cursor:pointer;overflow:hidden}
+.theme-symbol{position:relative;z-index:1;font-size:15px;line-height:1;transition:opacity .25s,transform .3s}
+.sun-symbol{color:#d99b25}.moon-symbol{color:#c8c2e6}
+.theme-knob{position:absolute;z-index:2;left:3px;top:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 7px rgba(44,30,84,.2);transition:transform .32s cubic-bezier(.2,.8,.2,1),background .3s}
+.theme-switch[aria-checked="true"]{background:linear-gradient(135deg,#282442,#494067);border-color:#51496e}
+.theme-switch[aria-checked="true"] .theme-knob{transform:translateX(32px);background:#dcd5ff}
+.theme-switch[aria-checked="true"] .sun-symbol{opacity:.45}
+.theme-switch[aria-checked="true"] .moon-symbol{color:#fff}
+.theme-switch:focus-visible{outline:3px solid #a99af0;outline-offset:3px}
+.page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:20px}
+.eyebrow{font-size:10px;letter-spacing:1.1px;text-transform:uppercase;color:var(--purple);font-weight:700;margin-bottom:8px}
+.page-heading h1{font-size:clamp(22px,2.4vw,30px);line-height:1.15;margin:0 0 7px;letter-spacing:-.7px}
+.page-heading p{font-size:12px;color:var(--muted);margin:0}
+.back-link{border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--purple);padding:9px 12px;font-size:11px;font-weight:700;white-space:nowrap}
+.back-link:hover{background:#f8f7fc;border-color:#d8cff8}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);min-width:0}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.panel-title{font-size:14px;font-weight:750;letter-spacing:-.2px;margin:0}
+.count-badge{background:#f1effb;color:var(--purple);padding:6px 9px;border-radius:7px;font-size:10px;font-weight:700;white-space:nowrap}
+.subject-selector-panel{margin-bottom:16px}
+.subject-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.subject-choice{min-width:0;padding:13px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);text-align:left;transition:transform .16s,border-color .16s,background .16s}
+.subject-choice:hover{transform:translateY(-1px);border-color:#d8cff8}
+.subject-choice[aria-pressed="true"]{border-color:#b9aaf0;background:#f8f6ff;box-shadow:0 0 0 2px #8068df18}
+.subject-choice-name{display:block;font-size:11px;font-weight:700;line-height:1.35;min-height:30px}
+.subject-choice-meta{display:flex;justify-content:space-between;gap:8px;margin:8px 0 6px;font-size:10px;color:var(--muted)}
+.subject-choice .track{height:6px}
+.subject-choice .fill{background:linear-gradient(90deg,var(--choice-start),var(--choice-end))}
+.subject-description{margin:4px 0 0;color:var(--muted);font-size:10px}
+.subtopic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.subtopic-card{border:1px solid var(--line);border-radius:11px;padding:15px;background:#fff}
+.subtopic-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.subtopic-card h3{font-size:13px;margin:0}
+.subtopic-percent{font-size:12px;font-weight:750;color:var(--purple)}
+.subtopic-card p{font-size:10px;color:var(--muted);margin:0 0 13px}
+.track{height:8px;background:#f0eef7;border-radius:20px;overflow:hidden}
+.fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--progress-start,#6246c7),var(--progress-end,#8068df))}
+body[data-subject="dsa"]{--progress-start:#F43F5E;--progress-end:#FB7185}
+body[data-subject="dbms"]{--progress-start:#84CC16;--progress-end:#A3E635}
+body[data-subject="networks"]{--progress-start:#06B6D4;--progress-end:#22D3EE}
+body[data-subject="mathematics"]{--progress-start:#FB923C;--progress-end:#FDBA74}
+.progress-label{display:flex;justify-content:space-between;gap:10px;margin-top:7px;font-size:9px;color:var(--muted)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#28204f;color:#fff;border-radius:10px;padding:11px 16px;font-size:12px;box-shadow:0 8px 25px #20174433;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+button:focus-visible,a:focus-visible{outline:3px solid #b8aaf0;outline-offset:2px}
+body.dark{--ink:#eeeafc;--muted:#aaa4c2;--line:#3a3452;background:#191629;color:var(--ink)}
+body.dark .sidebar,body.dark .panel,body.dark .subtopic-card{background:#242039;border-color:#3a3452;color:var(--ink)}
+body.dark .subject-choice{background:#242039;border-color:#3a3452;color:var(--ink)}
+body.dark .subject-choice:hover{border-color:#51496e}
+body.dark .subject-choice[aria-pressed="true"]{background:#352d54;border-color:#7766ae}
+body.dark .nav-item{color:#b5afca}
+body.dark .nav-icon{color:#c2b3ff}
+body.dark .nav-item:hover,body.dark .nav-item.active{background:#352d54;color:#c2b3ff}
+body.dark .nav-label{color:#817a9b}
+body.dark .profile-menu button.menu-logout{color:#f08b95}
+body.dark .profile-menu button.menu-logout:hover{background:#492b3c;color:#ffabb2}
+body.dark .user-trigger:hover{background:#352d54}
+body.dark .profile-menu{background:#242039;border-color:#3a3452}
+body.dark .profile-menu button{color:var(--ink)}
+body.dark .profile-menu button:hover{background:#352d54;color:#c2b3ff}
+body.dark .avatar{background:#403663;color:#d6caff}
+body.dark .count-badge{background:#393052;color:#c8baff}
+body.dark .back-link{background:#242039;border-color:#3a3452;color:#c8baff}
+body.dark .back-link:hover{background:#352d54}
+body.dark .track{background:#403a55}
+body.dark .toast{background:#eeeafc;color:#21194b}
+body.dark button:focus-visible,body.dark a:focus-visible{outline-color:#a995ff}
+@media(prefers-reduced-motion:reduce){.theme-switch,.theme-symbol,.theme-knob,.toast{transition:none}}
+@media(max-width:1150px){.app{grid-template-columns:205px minmax(0,1fr)}.main{padding:20px}}
+@media(max-width:900px){
+  .app{grid-template-columns:72px minmax(0,1fr)}
+  .sidebar{padding:20px 9px}
+  .brand{justify-content:center;padding:0 0 28px}
+  .brand-name,.brand-sub,.nav-label,.nav-text,.logout .nav-text{display:none}
+  .nav-item,.logout{justify-content:center;padding:12px 0}
+  .main{padding:18px}
+  .subject-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+  .main{padding:14px}
+  .user-meta{display:none}
+  .page-heading{align-items:flex-start;flex-direction:column}
+  .subtopic-grid{grid-template-columns:1fr}
+  .subject-choices{grid-template-columns:1fr}
+  .panel{padding:15px}
+}
+</style>
+  <script type="module" crossorigin src="/SkillAI/assets/subtopics-B0Lj7ZEH.js"></script>
+  <link rel="modulepreload" crossorigin href="/SkillAI/assets/supabase-Dn9SjfNd.js">
+  <link rel="modulepreload" crossorigin href="/SkillAI/assets/page-transitions-HI1He8A8.js">
+  <link rel="stylesheet" crossorigin href="/SkillAI/assets/page-transitions-SYaHlHUc.css">
+</head>
+<body>
+<div class="loading-screen" id="loadingScreen" aria-label="Checking sign-in">
+  <div class="loading-ring"></div>
+</div>
+<div class="page-transition-overlay" id="pageTransition" role="status" aria-label="Loading next page"><div class="page-transition-spinner" aria-hidden="true"></div></div>
+<div class="app" id="app" hidden>
+  <aside class="sidebar">
+    <div class="brand">
+      <a class="brand-mark-link" href="dashboard.html" aria-label="SkillAI home"><div class="brand-mark" aria-hidden="true"><svg class="panda-logo" viewBox="0 0 48 48" focusable="false"><circle cx="13" cy="21" r="7.5" fill="#211b30"/><circle cx="35" cy="21" r="7.5" fill="#211b30"/><circle cx="13" cy="21" r="3.3" fill="#6a5364"/><circle cx="35" cy="21" r="3.3" fill="#6a5364"/><ellipse cx="24" cy="30" rx="16.5" ry="15" fill="#fffdf8" stroke="#e9e1d7" stroke-width=".7"/><ellipse cx="18" cy="27.5" rx="4.3" ry="5.4" transform="rotate(18 18 27.5)" fill="#30283b"/><ellipse cx="30" cy="27.5" rx="4.3" ry="5.4" transform="rotate(-18 30 27.5)" fill="#30283b"/><circle class="panda-eye-open" cx="18" cy="27.5" r="1.35" fill="#fff"/><circle class="panda-eye-open panda-eye-open--right" cx="30" cy="27.5" r="1.35" fill="#fff"/><path class="panda-wink panda-wink--right" d="M27.2 28.1q2.8 2.2 5.6 0" fill="none" stroke="#fffdf8" stroke-width="1.6" stroke-linecap="round"/><circle cx="15.2" cy="33.8" r="1.6" fill="#f3a5b4" opacity=".8"/><circle cx="32.8" cy="33.8" r="1.6" fill="#f3a5b4" opacity=".8"/><ellipse cx="24" cy="33" rx="2.4" ry="1.7" fill="#211b30"/><path d="M24 34.7c-1.5 2-3.3 2.2-4.8 1.1m4.8-1.1c1.5 2 3.3 2.2 4.8 1.1" fill="none" stroke="#211b30" stroke-width="1" stroke-linecap="round"/><path d="m8 14 16-8 16 8-16 7z" fill="#4a348d" stroke="#f3c65e" stroke-width=".8" stroke-linejoin="round"/><circle cx="24" cy="13.8" r=".9" fill="#f3c65e"/><path d="M14 17v3q10 6 20 0v-3" fill="#6048ad" stroke="#f3c65e" stroke-width=".8" stroke-linejoin="round"/><g class="panda-tassel"><path d="M39.5 14v8" fill="none" stroke="#f3c65e" stroke-width="1.5" stroke-linecap="round"/><circle cx="39.5" cy="23" r="1.6" fill="#f3c65e"/></g></svg></div></a>
+      <div><a class="brand-name" href="dashboard.html">SkillAI</a><div class="brand-sub">LEARN · PRACTICE · GROW</div></div>
+    </div>
+    <div class="nav-label">Workspace</div>
+    <nav class="nav" aria-label="Main navigation">
+      <a class="nav-item" href="dashboard.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="nav-text">Dashboard</span></a>
+      <a class="nav-item active" href="subtopics.html" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20"/><path d="M8 7h8M8 10h8"/></svg><span class="nav-text">My Learning</span></a>
+      <button class="nav-item" type="button" data-toast="Assessments are coming soon."><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8 12l2 2 5-5M8 17h8"/></svg><span class="nav-text">Assessments</span></button>
+      <a class="nav-item" href="ai-tutor.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span class="nav-text">SkillAI Tutor</span></a>
+      <button class="nav-item" type="button" data-toast="Recommendations are coming soon."><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9z"/></svg><span class="nav-text">Recommendations</span></button>
+      <button class="nav-item" type="button" data-toast="Analytics are coming soon."><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h17"/><path d="M8 16v-4M13 16V8M18 16v-7"/></svg><span class="nav-text">Analytics</span></button>
+    </nav>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-actions">
+        <div class="user-menu" id="userMenu">
+          <button class="user user-trigger" id="userMenuToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="profileMenu" aria-label="Open account menu" title="Open account menu">
+            <div class="avatar"><img class="avatar-photo" id="avatarPhoto" alt="" hidden><span class="avatar-initial" id="avatarInitial">S</span></div>
+            <div class="user-meta">
+              <div class="user-name" id="userName">Student</div>
+            </div>
+          </button>
+          <div class="profile-menu" id="profileMenu" hidden>
+            <button type="button" id="viewProfileBtn">View profile</button>
+            <button type="button" class="menu-logout" id="logoutBtn">Log out</button>
+          </div>
+        </div>
+        <button class="theme-switch" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="Switch to dark mode" title="Switch to dark mode">
+          <span class="theme-symbol sun-symbol" aria-hidden="true">☀</span>
+          <span class="theme-symbol moon-symbol" aria-hidden="true">☾</span>
+          <span class="theme-knob" aria-hidden="true"></span>
+        </button>
+      </div>
+    </header>
+    <section class="page-heading">
+      <div>
+        <div class="eyebrow">My Learning</div>
+        <h1>Subject progress</h1>
+        <p>Choose a subject to view its progress and subtopics.</p>
+      </div>
+      <a class="back-link" href="dashboard.html">&larr; Back to dashboard</a>
+    </section>
+    <section class="panel subject-selector-panel" aria-labelledby="subjectsHeading">
+      <div class="panel-head">
+        <h2 class="panel-title" id="subjectsHeading">Your subjects</h2>
+        <span class="count-badge">4 subjects</span>
+      </div>
+      <div class="subject-choices" id="subjectSelector"></div>
+    </section>
+    <section class="panel" id="subjectProgressPanel" aria-labelledby="subjectTitle">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title" id="subjectTitle">Data Structures &amp; Algorithms</h2>
+          <p class="subject-description" id="subjectDescription">Progress by subtopic for this subject.</p>
+        </div>
+        <span class="count-badge" id="subjectSummary">5 subtopics</span>
+      </div>
+      <div class="subtopic-grid" id="subtopicGrid"></div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/SkillAI/cursor-glow.js"></script>
+</body>
+</html>
