@@ -383,6 +383,12 @@ export default function LoginPage() {
               </p>
             </div>
 
+            {import.meta.env.VITE_PAGES_DEMO === 'true' && (
+              <a className="mb-5 block rounded-xl bg-[#6246c7] p-3 text-center font-bold text-white"
+                href="dashboard.html" onClick={() => sessionStorage.setItem('skillai-demo-email', 'Guest@skillai.demo')}>
+                Explore as guest
+              </a>
+            )}
             {error && (
               <div
                 role="alert"

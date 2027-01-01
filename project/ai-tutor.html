@@ -245,7 +245,7 @@ body.dark .toast{background:#eeeafc;color:#21194b}
 <script type="module">
 import DOMPurify from 'dompurify';
 import { marked } from 'marked';
-import { supabase, supabaseConfigured } from './src/lib/supabase.ts';
+import { supabase, supabaseConfigured, pagesDemo, tutorInvite } from './src/lib/supabase.ts';
 import { getProviderAvatarUrl } from './src/lib/profile-avatar.ts';
 
 const SUPABASE_CONFIGURED = supabaseConfigured;
@@ -254,6 +254,11 @@ async function getSupabaseClient() {
   return supabaseClient;
 }
 const $ = (id) => document.getElementById(id);
+if (pagesDemo) {
+  document.querySelector('.chat-note').textContent = tutorInvite
+    ? 'Live demo · Questions go to the invitation host’s computer. Keep personal details private.'
+    : 'Live AI requires a private invitation link from the host.';
+}
 document.querySelectorAll('.nav-item').forEach((item) => {
   const label = item.querySelector('.nav-text');
   const text = label && label.textContent ? label.textContent.trim() : '';
@@ -430,10 +435,18 @@ async function submitQuestion() {
   const loadingBubble = addBubble('', 'bot', { loading: true });
 
   try {
-    const endpoint = import.meta.env.DEV ? 'http://127.0.0.1:8000/api/tutor' : '/api/tutor';
+    let endpoint = import.meta.env.DEV ? 'http://127.0.0.1:8000/api/tutor' : '/api/tutor';
+    const headers = { 'Content-Type': 'application/json' };
+    if (pagesDemo) {
+      const match = /^([a-z0-9-]{1,63})\.([\w-]{43})$/.exec(tutorInvite || '');
+      if (!match) throw new Error('Open a private SkillAI invitation link to use the live tutor.');
+      endpoint = 'https://' + match[1] + '.trycloudflare.com/api/tutor';
+      headers.Authorization = 'Bearer ' + match[2];
+    }
     const response = await fetch(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
+      redirect: 'error',
       body: JSON.stringify({ question }),
       signal: controller.signal,
     });
